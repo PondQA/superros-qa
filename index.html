@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super rOS 1.6.1 QA Checklist</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M18 33l9 9 19-21' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--blue:#2d6bff;--pink:#ff4f8b;--green:#2fbf71;--greenbg:#e3f9ec;--yellow:#ffb020;--yellowbg:#fff4da;--pinkbg:#ffe6f0;--ink:#1f2a4d;--mut:#6f7aa0;--line:#e3e9f8;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito","Sarabun","Noto Sans Thai",system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.5;min-height:100vh;background:linear-gradient(180deg,#bfe4ff 0,#e6f3ff 340px,#fff6fa 100%)}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 24px}
+.hero{position:relative;overflow:hidden;color:#fff;border-radius:28px;padding:22px 28px;background:linear-gradient(120deg,#5fb6ff 0%,#8f8cff 55%,#ff8fc0 100%);box-shadow:0 12px 30px rgba(45,107,255,.25)}
+.hero::after{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.18)}
+.hero::before{content:"";position:absolute;right:140px;bottom:-70px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
+.hero h1{font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:36px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 4px 0 rgba(0,0,0,.12)}
+.hero p{margin:8px 0 0;opacity:.95;font-weight:700}
+.live{font-size:13px;font-weight:800;background:rgba(255,255,255,.22);padding:6px 14px;border-radius:999px;display:flex;align-items:center;gap:8px}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#c9d2e6}
+.live.on::before{background:#7dffb0;box-shadow:0 0 0 3px rgba(125,255,176,.4)}
+.tabs{display:flex;gap:8px;margin-top:16px;overflow-x:auto;padding:2px}
+.tab{border:2px solid #fff;background:rgba(255,255,255,.9);border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:800;color:var(--blue);white-space:nowrap;display:flex;gap:8px;align-items:center;box-shadow:0 4px 0 #dfe7fb}
+.tab em{font-style:normal;font-size:12px;color:var(--mut);background:#eef3ff;border-radius:999px;padding:1px 8px}
+.tab.on{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 4px 0 #d93f73}
+.tab.on em{background:rgba(255,255,255,.25);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0 12px}
+.stat{background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 5px 0 var(--line)}
+.stat b{display:block;font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:28px;line-height:1.1}
+.stat span{font-size:13px;font-weight:700;color:var(--mut)}
+.stat.pass{background:var(--greenbg)}.stat.pass b{color:var(--green)}
+.stat.fail{background:var(--pinkbg)}.stat.fail b{color:var(--pink)}
+.stat.other{background:var(--yellowbg)}.stat.other b{color:#d98200}
+.bar{height:14px;background:#fff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(31,42,77,.08)}
+.bar>div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2fbf71,#7be3a0);transition:width .3s}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 6px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip-f{border:0;background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit;font-weight:800;font-size:13px;color:var(--mut);box-shadow:0 3px 0 var(--line)}
+.chip-f.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1d4fd1}
+.acts{display:flex;gap:8px}
+.btn{border:0;border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:800;font-size:13px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn.primary{background:linear-gradient(90deg,#ff4f8b,#ff8fb8);color:#fff;box-shadow:0 3px 0 #d93f73}
+main.wrap{padding-top:10px;padding-bottom:70px;display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px;align-items:start}
+.card{background:var(--card);border-radius:24px;box-shadow:0 6px 0 var(--line);overflow:hidden}
+.card h2{margin:0;font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.3px;padding:14px 18px;background:linear-gradient(90deg,#e6f1ff,#ffeaf4);display:flex;justify-content:space-between;align-items:center;color:var(--blue)}
+.card h2 span{font-family:"Nunito",system-ui,sans-serif;text-transform:none;font-size:12px;font-weight:800;background:#fff;color:var(--mut);border-radius:999px;padding:3px 10px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px 14px;padding:14px 16px;border-bottom:2px dashed var(--line);align-items:center}
+.row:last-child{border-bottom:0}
+.row.is-pass{background:#f3fcf6}
+.row.is-fail{background:#fff4f8}
+.row.is-other{background:#fffbef}
+.title{display:flex;gap:12px;align-items:flex-start;white-space:pre-wrap;font-weight:700;line-height:1.55}
+.n{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0 40px;grid-column:1/-1}
+.tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eef2fb;color:var(--mut)}
+.tag.pass{background:var(--greenbg);color:#15874d}
+.tag.fail{background:var(--pinkbg);color:#d93f73}
+.note{grid-column:1/-1;margin-left:40px;width:calc(100% - 40px);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font:inherit;background:#fff;outline:none}
+.note:focus{border-color:var(--blue)}
+.seg{display:flex;gap:6px;flex-shrink:0}
+.seg button{border:0;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-weight:800;font-size:13px;background:#f1f4fc;color:var(--mut);white-space:nowrap}
+.seg button:hover{filter:brightness(.97)}
+.seg .on.b-pass{background:var(--green);color:#fff;box-shadow:0 3px 0 #1e9a58}
+.seg .on.b-fail{background:var(--pink);color:#fff;box-shadow:0 3px 0 #d93f73}
+.seg .on.b-other{background:var(--yellow);color:var(--ink);box-shadow:0 3px 0 #d98200}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 0;font-weight:800}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 8px 20px rgba(31,42,77,.25)}
+.toast.show{opacity:1}
+.toast.err{background:var(--pink)}
+.modal{position:fixed;inset:0;background:rgba(31,42,77,.4);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:26px;padding:22px;width:min(460px,100%);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.box h3{margin:0 0 14px;font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:18px;text-transform:uppercase;color:var(--blue)}
+.vopt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;margin-bottom:8px;cursor:pointer;font-weight:800}
+.vopt input{width:18px;height:18px;accent-color:var(--pink)}
+.vopt em{margin-left:auto;font-style:normal;color:var(--mut);font-size:13px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mhint{font-size:13px;color:var(--mut);margin-top:12px;font-weight:700}
+.board{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:14px;overflow-x:auto;align-items:start;padding-bottom:6px}
+.kcol{background:#eef3fb;border-radius:20px;padding:12px;min-height:240px}
+.khead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.kpill{color:#fff;font-weight:800;font-size:13px;padding:5px 14px;border-radius:999px}
+.kcount{background:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;color:var(--mut)}
+.kcard{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;border-left:5px solid;box-shadow:0 2px 0 var(--line)}
+.ktop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.kcode{font-size:12px;font-weight:800;background:#eef2fb;border-radius:8px;padding:2px 9px;color:var(--blue)}
+.kmini{font-size:12px;color:var(--mut);font-weight:700}
+.ktitle{font-weight:700;line-height:1.5;white-space:pre-wrap}
+.knote{margin-top:8px;font-size:13px;background:#fff4da;border-radius:10px;padding:6px 10px}
+.kempty{border:2px dashed #d5ddf0;border-radius:14px;padding:18px;text-align:center;color:var(--mut);font-weight:800;font-size:13px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.board{grid-template-columns:repeat(4,280px)}}
+@media(max-width:640px){
+ main.wrap{grid-template-columns:1fr}
+ .wrap{padding:12px 14px}
+ .hero h1{font-size:28px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .row{grid-template-columns:1fr}
+ .seg{width:100%}
+ .seg button{flex:1}
+ .meta,.note{margin-left:40px}
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<div class="wrap">
+ <div class="hero">
+  <div class="hero-row">
+   <div>
+    <h1>Super rOS 1.6.1</h1>
+    <p>QA Checklist · ตรวจทีละเวอร์ชัน</p>
+   </div>
+   <div class="live" id="live">กำลังเชื่อมต่อ...</div>
+  </div>
+ </div>
+ <div class="tabs" id="tabs"></div>
+ <div class="stats" id="stats"></div>
+ <div class="bar"><div id="bar"></div></div>
+ <div class="bottom">
+  <div class="filters" id="filters"></div>
+  <div class="acts">
+   <button class="btn" id="board">สรุปผล</button>
+   <button class="btn primary" id="copy">คัดลอกสรุปผล</button>
+   <button class="btn" id="reset">ล้างเวอร์ชันนี้</button>
+  </div>
+ </div>
+</div>
+<main class="wrap" id="list"></main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box">
+ <h3>เลือกเวอร์ชันที่จะคัดลอก</h3>
+ <div id="vlist"></div>
+ <div class="mfoot"><button class="btn" id="mall">สลับทั้งหมด</button><button class="btn" id="mcancel">ยกเลิก</button><button class="btn primary" id="mgo">คัดลอก</button></div>
+ <div class="mhint">✅ ผ่าน · ❌ ไม่ผ่าน · ❓ อื่นๆ · ⬜ ยังไม่เทส</div>
+</div></div>
+
+<script>
+const DATA = [
+ {code:"340", ver:"1.6.1 (340) dev", sections:[
+  {name:"การขาย", items:[
+   {t:"FE - ชำระเงิน > ปรับดีไซน์ใหม่", prev:"fail", memo:"ยังมีแก้อยู่"},
+   {t:"Easy Slip > Error State ต้องเคลียร์ เมื่อมีการเปลี่ยน tab (ธนาคาร/พร้อมเพย์)"}
+  ]},
+  {name:"แคมเปญ", items:[
+   {t:"ทุกแคมเปญ > หน้าสร้าง แก้ไข เมื่อเปิด Bottom sheet ต้องไม่สามารถปัดไปหน้าอื่นได้", prev:"pass"}
+  ]},
+  {name:"แดชบอร์ด > พนักงาน > ภาพรวม", items:[
+   {t:"ปรับ design"},
+   {t:"FE - สมาชิก > สร้าง QR ให้คะแนน", prev:"fail", memo:"สั่งแก้แล้ว"},
+   {t:"เพิ่ม ui กรณีมีค่าว่างของจัดอันดับ", prev:"pass"}
+  ]},
+  {name:"อุปกรณ์เชื่อมต่อ > KDS", items:[
+   {t:"KDS > ตั้งค่า"},
+   {t:"KDS > UI & Flow"},
+   {t:"Checker > UI & Flow"}
+  ]},
+  {name:"แคมเปญ > รายงานแคมเปญ", items:[{t:"แก้ไข V.338"}]},
+  {name:"Grab", items:[{t:"พิมพ์ใบแจ้งหนี้ซ้ำ"}]},
+  {name:"แดชบอร์ด > ยอดขาย", items:[{t:"เปลี่ยนไอคอนบิลค้างเป็นคำว่า \"บิลค้าง\"", prev:"pass"}]}
+ ]},
+ {code:"341", ver:"1.6.1 (341) dev", sections:[
+  {name:"ใบกำกับภาษี", items:[
+   {t:"เพิ่ม PageCode permission"},
+   {t:"เอกสารที่เป็นสถานะยกเลิก และเป็นรหัส RTS เท่านั้น ถึงจะมีปุ่มย้อนสถานะ"},
+   {t:"หน้าแรก > Pop-up ส่งออกข้อมูล > เอาตัวเลือก export แบบละเอียดกลับมา"},
+   {t:"หน้าสร้าง, หน้าสรุป > แก้ไข flow ของปุ่ม Action Bar"},
+   {t:"หน้าสรุป > แก้ไขยอด \"ส่วนลดรายเมนู\" และ \"ส่วนลดท้ายบิล\" ให้เป็นสีแดงและแสดงเครื่องหมายลบ"},
+   {t:"หน้าสรุป, ใบ thermal > เรียงลำดับมูลค่าหลังลด ไม่มีภาษี → ภาษี 0% → ภาษี 7%"},
+   {t:"หน้าสรุป, ใบ thermal > ย้าย \"คูปองแทนเงินสด\" ไปไว้เหนือ \"มูลค่ารวมทั้งสิ้น\""}
+  ]},
+  {name:"Dashboard PNL", items:[{t:"แก้ไขให้ default เป็น \"ไม่เทียบข้อมูล\""}]}
+ ]},
+ {code:"342", ver:"1.6.1 (342) dev", sections:[
+  {name:"HRM", items:[
+   {t:"FE พนักงาน > รายงานพนักงาน > ทะเบียนพนักงานต่อเส้น export"},
+   {t:"FE พนักงาน > ตั้งค่า > เซอร์วิสชาร์จ re check หลังบ้าน"},
+   {t:"FE พนักงาน > ตั้งค่า > ค่าคอมมิชชั่น re check หลังบ้าน"},
+   {t:"พนักงาน > รายงานพนักงาน > การลาและสวัสดิการ > แก้ ui เปลี่ยน \"วันนี้\" เป็น \"เดือนและปี\""},
+   {t:"พนักงาน > หน้าข้อมูลพนักงาน search แล้ว ไม่เจอ ที่ search ปุ่มหาย รูปคนเปลี่ยนสี"},
+   {t:"พนักงาน > รายงานพนักงาน > ใส่ page code"},
+   {t:"FE พนักงาน > รายงานพนักงาน > การทำงานรายวัน"}
+  ]},
+  {name:"บันทึกค่าใช้จ่าย", items:[
+   {t:"เพิ่ม PageCode Permission"},
+   {t:"แก้ไขชื่อไฟล์ Export CSV, Excel ไม่ตรงกับที่ backend ตั้ง"},
+   {t:"หน้าสร้าง, หน้าสรุป > แก้ไขการแสดงผล fields"}
+  ]},
+  {name:"ใบกำกับภาษี", items:[{t:"ใบ thermal > แก้ให้จำนวนเมนูแสดงเป็นทศนิยมได้"}]},
+  {name:"จัดซื้อ", items:[
+   {t:"ใบขอซื้อ > แก้ไข เมื่อยังไม่เลือกวันที่เลย เมื่อเลือกวันที่ที่รายการครั้งแรกจะแสดงไปยังหัวเอกสารด้วย"},
+   {t:"ใบสั่งซื้อ > แก้ไข หน่วยซื้อแสดงผลไม่ครบ กรณีที่ผู้ขายที่มีหลายหน่วยไม่ถูกเลือกที่หน้าเลือกผู้ขายก่อนหน้าสร้างเอกสาร และ เปลี่ยนผู้ขาย sku แสดงหน่วยซื้อไม่ครบ"},
+   {t:"ใบสั่งซื้อ > แก้ไข เมื่อกดหน้าสรุปรายละเอียด กรอกส่วนลดท้ายบิลค่าแสดงผลเป็น 0"}
+  ]}
+ ]},
+ {code:"343", ver:"1.6.1 (343) dev", sections:[
+  {name:"การขาย", items:[{t:"แก้หน้าชำระเงินใหม่ตามเอกสาร PO, QA", prev:"fail", memo:"มีแก้อีก"}]}
+ ]}
+];
+
+const LOCAL_KEY = "superros-qa-local-v2";
+const FILTERS = [["all","ทั้งหมด"],["todo","ยังไม่ตรวจ"],["fail","ไม่ผ่าน"],["other","อื่นๆ"]];
+let state = {};
+let db = null, cur = 0, filter = "all", pending = false, boardMode = true;
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function saveLocal(){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e) {} }
+function loadLocal(){ try { state = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}"); } catch(e) { state = {}; } }
+function flat(v){
+  const out = []; let n = 0;
+  v.sections.forEach((s, si) => s.items.forEach((it, ii) => {
+    n++; out.push({...it, n, sec: s.name, id: "v" + v.code + "_" + si + "_" + ii});
+  }));
+  return out;
+}
+function statusOf(id){ return (state[id] && state[id].s) || ""; }
+function counts(v){
+  const c = {pass:0, fail:0, other:0, total:0};
+  flat(v).forEach(it => { c.total++; const s = statusOf(it.id); if (c[s] !== undefined) c[s]++; });
+  c.done = c.pass + c.fail + c.other;
+  return c;
+}
+function toast(msg, isErr){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.className = "toast", 2200);
+}
+function setLive(on, msg){
+  const el = document.getElementById("live");
+  el.className = "live" + (on ? " on" : ""); el.textContent = msg;
+}
+function isEditingNote(){ const a = document.activeElement; return a && a.classList && a.classList.contains("note"); }
+
+function rowHtml(it){
+  const st = state[it.id] || {};
+  const s = st.s || "";
+  const showNote = s === "fail" || s === "other";
+  const prev = it.prev ? `<span class="tag ${it.prev}">เดิม ${it.prev === "pass" ? "✓" : "✗"}</span>` : "";
+  const memo = it.memo ? `<span class="tag">${esc(it.memo)}</span>` : "";
+  return `<div class="row ${s ? "is-" + s : ""}">
+    <div class="title"><span class="n">${it.n}</span><span>${esc(it.t)}</span></div>
+    <div class="seg">
+      <button class="b-pass ${s==="pass"?"on":""}" data-id="${it.id}" data-s="pass">ผ่าน</button>
+      <button class="b-fail ${s==="fail"?"on":""}" data-id="${it.id}" data-s="fail">ไม่ผ่าน</button>
+      <button class="b-other ${s==="other"?"on":""}" data-id="${it.id}" data-s="other">อื่นๆ</button>
+    </div>
+    ${(prev || memo) ? `<div class="meta">${prev}${memo}</div>` : ""}
+    ${showNote ? `<input class="note" data-note="${it.id}" value="${esc(st.t || "")}" placeholder="${s==="fail" ? "เหตุผลที่ไม่ผ่าน" : "ระบุผล / หมายเหตุ"}">` : ""}
+  </div>`;
+}
+
+function render(){
+  if (isEditingNote()) { pending = true; return; }
+  pending = false;
+  const v = DATA[cur];
+
+  document.getElementById("tabs").innerHTML = DATA.map((x, i) => {
+    const c = counts(x);
+    return `<button class="tab ${i===cur?"on":""}" data-i="${i}">${esc(x.ver)} <em>${c.done}/${c.total}</em></button>`;
+  }).join("");
+
+  const c = counts(v);
+  const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("stats").innerHTML = [
+    ["ทั้งหมด", c.total, ""], ["ผ่าน", c.pass, "pass"], ["ไม่ผ่าน", c.fail, "fail"],
+    ["อื่นๆ", c.other, "other"], ["ยังไม่ตรวจ", c.total - c.done, ""]
+  ].map(([l, n, k]) => `<div class="stat ${k}"><b>${n}</b><span>${l}</span></div>`).join("");
+
+  document.getElementById("filters").innerHTML = FILTERS.map(([k, l]) =>
+    `<button class="chip-f ${filter===k?"on":""}" data-f="${k}">${l}</button>`).join("");
+
+  if (boardMode) { document.getElementById("list").innerHTML = boardHtml(); return; }
+  const items = flat(v);
+  const match = it => {
+    const s = statusOf(it.id);
+    if (filter === "all") return true;
+    if (filter === "todo") return !s;
+    return s === filter;
+  };
+  let html = "";
+  v.sections.forEach(sec => {
+    const rows = items.filter(it => it.sec === sec.name && match(it));
+    if (!rows.length) return;
+    html += `<section class="card"><h2>${esc(sec.name)}<span>${rows.length} รายการ</span></h2>${rows.map(rowHtml).join("")}</section>`;
+  });
+  document.getElementById("list").innerHTML = html || `<div class="empty">ไม่มีรายการในตัวกรองนี้</div>`;
+}
+
+function boardHtml(){
+  const all = [];
+  DATA.forEach(v => flat(v).forEach(it => all.push({...it, vcode: v.code, st: statusOf(it.id), note: (state[it.id] && state[it.id].t) || ""})));
+  const cols = [["pass", "ผ่าน", "#2e7d4f"], ["fail", "ไม่ผ่าน", "#c62828"], ["other", "อื่นๆ", "#b7791f"], ["todo", "ยังไม่เทส", "#5b6b8a"]];
+  return `<div class="board">` + cols.map(([k, label, color]) => {
+    const list = all.filter(it => k === "todo" ? !it.st : it.st === k);
+    const cards = list.map(it => `<div class="kcard" style="border-left-color:${color}">
+      <div class="ktop"><span class="kcode">${esc(it.vcode)}</span><span class="kmini">${esc(it.sec)}</span></div>
+      <div class="ktitle">${esc(it.t)}</div>
+      ${it.note ? `<div class="knote">${esc(it.note)}</div>` : ""}
+    </div>`).join("");
+    return `<div class="kcol"><div class="khead"><span class="kpill" style="background:${color}">${label}</span><span class="kcount">${list.length}</span></div>${cards || `<div class="kempty">ไม่มีรายการ</div>`}</div>`;
+  }).join("") + `</div>`;
+}
+async function writeItem(id, obj){
+  state[id] = obj; saveLocal(); render();
+  if (db) {
+    try { await db.doc("items/" + id).set(obj); }
+    catch(e) { toast("บันทึกไม่สำเร็จ ลองอีกครั้ง", true); }
+  }
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  cur = +b.dataset.i; render();
+});
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip-f"); if (!b) return;
+  filter = b.dataset.f; render();
+});
+document.getElementById("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-s]"); if (!b) return;
+  const id = b.dataset.id, s = b.dataset.s;
+  const next = statusOf(id) === s ? "" : s;
+  writeItem(id, {s: next, t: (state[id] && state[id].t) || "", at: Date.now()});
+});
+document.getElementById("list").addEventListener("change", e => {
+  const inp = e.target.closest(".note"); if (!inp) return;
+  const id = inp.dataset.note;
+  writeItem(id, {s: statusOf(id), t: inp.value, at: Date.now()});
+});
+document.addEventListener("focusout", e => {
+  if (pending && e.target.classList && e.target.classList.contains("note")) setTimeout(render, 0);
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("ล้างผลการตรวจของเวอร์ชันนี้ทั้งหมด (จะถูกลบสำหรับทุกคนที่เปิดหน้านี้)?")) return;
+  flat(DATA[cur]).forEach(it => {
+    if (state[it.id]) writeItem(it.id, {s: "", t: "", at: Date.now()});
+  });
+});
+
+const vlist = document.getElementById("vlist"), modal = document.getElementById("modal");
+function openCopy(){
+  vlist.innerHTML = DATA.map((v, i) => {
+    const c = counts(v);
+    return `<label class="vopt"><input type="checkbox" value="${i}" checked><span>${esc(v.ver)}</span><em>${c.done}/${c.total} ตรวจแล้ว</em></label>`;
+  }).join("");
+  modal.classList.add("show");
+}
+function closeCopy(){ modal.classList.remove("show"); }
+document.getElementById("board").addEventListener("click", () => {
+  boardMode = !boardMode;
+  const hide = boardMode ? "none" : "";
+  document.getElementById("tabs").style.display = hide;
+  document.getElementById("stats").style.display = hide;
+  document.getElementById("bar").parentElement.style.display = hide;
+  document.getElementById("filters").style.display = hide;
+  document.getElementById("board").textContent = boardMode ? "กลับไปรายการ" : "สรุปผล";
+  render();
+});
+document.getElementById("copy").addEventListener("click", openCopy);
+document.getElementById("mcancel").addEventListener("click", closeCopy);
+modal.addEventListener("click", e => { if (e.target === modal) closeCopy(); });
+document.getElementById("mall").addEventListener("click", () => {
+  const boxes = [...vlist.querySelectorAll("input")];
+  const all = boxes.every(b => b.checked);
+  boxes.forEach(b => b.checked = !all);
+});
+document.getElementById("mgo").addEventListener("click", async () => {
+  const picks = [...vlist.querySelectorAll("input:checked")].map(i => DATA[+i.value]);
+  if (!picks.length) { toast("เลือกอย่างน้อยหนึ่งเวอร์ชัน", true); return; }
+  const lines = [];
+  picks.forEach(v => {
+    lines.push("Super rOS " + v.ver);
+    flat(v).forEach(it => {
+      const s = statusOf(it.id);
+      const icon = s === "pass" ? "✅" : s === "fail" ? "❌" : s === "other" ? "❓" : "⬜";
+      const t = state[it.id] && state[it.id].t ? " — " + state[it.id].t : "";
+      lines.push(icon + " " + it.n + ". " + it.sec + " > " + it.t + t);
+    });
+    lines.push("");
+  });
+  try { await navigator.clipboard.writeText(lines.join("\n")); closeCopy(); toast("คัดลอกแล้ว"); }
+  catch(e) { toast("คัดลอกไม่สำเร็จ", true); }
+});
+
+loadLocal();
+document.getElementById("tabs").style.display = "none";
+document.getElementById("stats").style.display = "none";
+document.getElementById("bar").parentElement.style.display = "none";
+document.getElementById("filters").style.display = "none";
+document.getElementById("board").textContent = "กลับไปรายการ";
+render();
+
+(() => {
+  const cfg = window.FIREBASE_CONFIG;
+  if (!cfg || !cfg.projectId || !window.firebase) {
+    setLive(false, "โหมดในเครื่อง — ยังไม่ได้ตั้งค่าฐานข้อมูลกลาง");
+    return;
+  }
+  const timer = setTimeout(() => setLive(false, "เชื่อมต่อช้า — แสดงข้อมูลในเครื่อง"), 10000);
+  try {
+    firebase.initializeApp(cfg);
+    db = firebase.firestore();
+  } catch(e) {
+    clearTimeout(timer);
+    setLive(false, "เชื่อมฐานข้อมูลไม่ได้: " + (e && e.message || e));
+    db = null; return;
+  }
+  db.collection("items").onSnapshot(snap => {
+    clearTimeout(timer);
+    const next = {};
+    snap.docs.forEach(d => { next[d.id] = d.data(); });
+    state = next; saveLocal();
+    setLive(true, "เรียลไทม์ — ทุกคนที่เปิดหน้านี้เห็นผลเดียวกัน");
+    render();
+  }, (err) => {
+    clearTimeout(timer);
+    setLive(false, "อัพเดตไม่ได้: " + (err && err.message || err));
+  });
+})();
+</script>
+</body>
+</html>
