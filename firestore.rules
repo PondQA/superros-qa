@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /items/{id} {
+      allow read: if true;
+      allow write: if id.matches('v[0-9]+_[0-9]+_[0-9]+')
+        && request.resource.data.keys().hasOnly(['s','t','at'])
+        && request.resource.data.s in ['', 'pass', 'fail', 'other']
+        && request.resource.data.t is string && request.resource.data.t.size() < 2000;
+    }
+  }
+}
