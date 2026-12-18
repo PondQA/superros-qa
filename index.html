@@ -149,16 +149,16 @@ window.FIREBASE_CONFIG = {
 const DATA = [
  {code:"340", ver:"1.6.1 (340) dev", sections:[
   {name:"การขาย", items:[
-   {t:"FE - ชำระเงิน > ปรับดีไซน์ใหม่", prev:"fail", memo:"ยังมีแก้อยู่"},
+   {t:"FE - ชำระเงิน > ปรับดีไซน์ใหม่"},
    {t:"Easy Slip > Error State ต้องเคลียร์ เมื่อมีการเปลี่ยน tab (ธนาคาร/พร้อมเพย์)"}
   ]},
   {name:"แคมเปญ", items:[
-   {t:"ทุกแคมเปญ > หน้าสร้าง แก้ไข เมื่อเปิด Bottom sheet ต้องไม่สามารถปัดไปหน้าอื่นได้", prev:"pass"}
+   {t:"ทุกแคมเปญ > หน้าสร้าง แก้ไข เมื่อเปิด Bottom sheet ต้องไม่สามารถปัดไปหน้าอื่นได้"}
   ]},
   {name:"แดชบอร์ด > พนักงาน > ภาพรวม", items:[
    {t:"ปรับ design"},
-   {t:"FE - สมาชิก > สร้าง QR ให้คะแนน", prev:"fail", memo:"สั่งแก้แล้ว"},
-   {t:"เพิ่ม ui กรณีมีค่าว่างของจัดอันดับ", prev:"pass"}
+   {t:"FE - สมาชิก > สร้าง QR ให้คะแนน"},
+   {t:"เพิ่ม ui กรณีมีค่าว่างของจัดอันดับ"}
   ]},
   {name:"อุปกรณ์เชื่อมต่อ > KDS", items:[
    {t:"KDS > ตั้งค่า"},
@@ -167,7 +167,7 @@ const DATA = [
   ]},
   {name:"แคมเปญ > รายงานแคมเปญ", items:[{t:"แก้ไข V.338"}]},
   {name:"Grab", items:[{t:"พิมพ์ใบแจ้งหนี้ซ้ำ"}]},
-  {name:"แดชบอร์ด > ยอดขาย", items:[{t:"เปลี่ยนไอคอนบิลค้างเป็นคำว่า \"บิลค้าง\"", prev:"pass"}]}
+  {name:"แดชบอร์ด > ยอดขาย", items:[{t:"เปลี่ยนไอคอนบิลค้างเป็นคำว่า \"บิลค้าง\""}]}
  ]},
  {code:"341", ver:"1.6.1 (341) dev", sections:[
   {name:"ใบกำกับภาษี", items:[
@@ -204,7 +204,7 @@ const DATA = [
   ]}
  ]},
  {code:"343", ver:"1.6.1 (343) dev", sections:[
-  {name:"การขาย", items:[{t:"แก้หน้าชำระเงินใหม่ตามเอกสาร PO, QA", prev:"fail", memo:"มีแก้อีก"}]}
+  {name:"การขาย", items:[{t:"แก้หน้าชำระเงินใหม่ตามเอกสาร PO, QA"}]}
  ]}
 ];
 
@@ -245,8 +245,6 @@ function rowHtml(it){
   const st = state[it.id] || {};
   const s = st.s || "";
   const showNote = s === "fail" || s === "other";
-  const prev = it.prev ? `<span class="tag ${it.prev}">เดิม ${it.prev === "pass" ? "✓" : "✗"}</span>` : "";
-  const memo = it.memo ? `<span class="tag">${esc(it.memo)}</span>` : "";
   return `<div class="row ${s ? "is-" + s : ""}">
     <div class="title"><span class="n">${it.n}</span><span>${esc(it.t)}</span></div>
     <div class="seg">
@@ -254,7 +252,6 @@ function rowHtml(it){
       <button class="b-fail ${s==="fail"?"on":""}" data-id="${it.id}" data-s="fail">ไม่ผ่าน</button>
       <button class="b-other ${s==="other"?"on":""}" data-id="${it.id}" data-s="other">อื่นๆ</button>
     </div>
-    ${(prev || memo) ? `<div class="meta">${prev}${memo}</div>` : ""}
     ${showNote ? `<input class="note" data-note="${it.id}" value="${esc(st.t || "")}" placeholder="${s==="fail" ? "เหตุผลที่ไม่ผ่าน" : "ระบุผล / หมายเหตุ"}">` : ""}
   </div>`;
 }
