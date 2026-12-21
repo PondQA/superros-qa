@@ -72,6 +72,18 @@ body.clean .vsw button.on{background:var(--ink)}
 .seg .on.b-pass{background:var(--green);color:#fff;box-shadow:0 3px 0 #1e9a58}
 .seg .on.b-fail{background:var(--pink);color:#fff;box-shadow:0 3px 0 #d93f73}
 .seg .on.b-other{background:var(--yellow);color:var(--ink);box-shadow:0 3px 0 #d98200}
+.addrow{display:flex;gap:8px;padding:12px 16px;border-top:2px dashed var(--line)}
+.addin{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;background:#fff;outline:none}
+.addin:focus{border-color:var(--blue)}
+.addbtn{border:0;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:800;font-size:13px;background:var(--blue);color:#fff;white-space:nowrap}
+.addbtn:disabled{opacity:.5;cursor:default}
+.del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:8px;margin-left:4px;flex-shrink:0}
+.del:hover{background:var(--pinkbg);color:var(--pink)}
+.tag.new{background:#eef3ff;color:var(--blue);margin-left:6px;vertical-align:1px;font-size:11px;padding:1px 8px;white-space:nowrap}
+body.clean .addrow{border-top:1px solid #f3f4f6}
+body.clean .addin{border:1px solid var(--line);border-radius:8px}
+body.clean .addbtn{background:var(--ink);border-radius:8px;font-weight:500}
+body.clean .tag.new{background:#f3f4f6;color:var(--mut);font-weight:500}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 0;font-weight:800}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 8px 20px rgba(31,42,77,.25)}
 .toast.show{opacity:1}
@@ -334,13 +346,26 @@ const ICONS = {
 };
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+let customs = {};
+const CUSTOM_KEY = "superros-qa-custom-v1";
+function saveCustomLocal(){ try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customs)); } catch(e) {} }
+try { customs = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "{}"); } catch(e) { customs = {}; }
+function customsFor(code, sec){
+  return Object.entries(customs).filter(([, c]) => c.v === code && c.sec === sec)
+    .sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+}
 function saveLocal(){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e) {} }
 function loadLocal(){ try { state = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}"); } catch(e) { state = {}; } }
 function flat(v){
   const out = []; let n = 0;
-  v.sections.forEach((s, si) => s.items.forEach((it, ii) => {
-    n++; out.push({...it, n, sec: s.name, id: "v" + v.code + "_" + si + "_" + ii});
-  }));
+  v.sections.forEach((s, si) => {
+    s.items.forEach((it, ii) => {
+      n++; out.push({...it, n, sec: s.name, id: "v" + v.code + "_" + si + "_" + ii});
+    });
+    customsFor(v.code, s.name).forEach(([cid, c]) => {
+      n++; out.push({t: c.t, n, sec: s.name, id: "x" + cid, cid});
+    });
+  });
   return out;
 }
 function statusOf(id){ return (state[id] && state[id].s) || ""; }
@@ -359,14 +384,14 @@ function setLive(on, msg){
   const el = document.getElementById("live");
   el.className = "live" + (on ? " on" : ""); el.textContent = msg;
 }
-function isEditingNote(){ const a = document.activeElement; return a && a.classList && a.classList.contains("note"); }
+function isEditingNote(){ const a = document.activeElement; return a && a.classList && (a.classList.contains("note") || (a.classList.contains("addin") && a.value)); }
 
 function rowHtml(it){
   const st = state[it.id] || {};
   const s = st.s || "";
   const showNote = s === "fail" || s === "other";
   return `<div class="row ${s ? "is-" + s : ""}">
-    <div class="title"><span class="n">${it.n}</span><span>${esc(it.t)}</span></div>
+    <div class="title"><span class="n">${it.n}</span><span>${esc(it.t)}${it.cid ? `<span class="tag new">เพิ่มเอง</span>` : ""}</span>${it.cid ? `<button class="del" data-del="${esc(it.cid)}" title="ลบรายการนี้" aria-label="ลบรายการนี้">×</button>` : ""}</div>
     <div class="seg">
       <button class="b-pass ${s==="pass"?"on":""}" data-id="${it.id}" data-s="pass">ผ่าน</button>
       <button class="b-fail ${s==="fail"?"on":""}" data-id="${it.id}" data-s="fail">ไม่ผ่าน</button>
@@ -412,7 +437,8 @@ function render(){
   v.sections.forEach(sec => {
     const rows = items.filter(it => it.sec === sec.name && match(it));
     if (!rows.length) return;
-    html += `<section class="card"><h2>${esc(sec.name)}<span>${rows.length} รายการ</span></h2>${rows.map(rowHtml).join("")}</section>`;
+    const add = filter === "all" ? `<form class="addrow" data-sec="${esc(sec.name)}"><input class="addin" maxlength="500" placeholder="เพิ่มรายการในหมวดนี้..." aria-label="เพิ่มรายการใน ${esc(sec.name)}"><button class="addbtn" type="submit">+ เพิ่ม</button></form>` : "";
+    html += `<section class="card"><h2>${esc(sec.name)}<span>${rows.length} รายการ</span></h2>${rows.map(rowHtml).join("")}${add}</section>`;
   });
   document.getElementById("list").innerHTML = html || `<div class="empty">ไม่มีรายการในตัวกรองนี้</div>`;
 }
@@ -453,7 +479,31 @@ document.getElementById("filters").addEventListener("click", e => {
   const b = e.target.closest(".chip-f"); if (!b) return;
   filter = b.dataset.f; render();
 });
-document.getElementById("list").addEventListener("click", e => {
+document.getElementById("list").addEventListener("submit", async e => {
+  const f = e.target.closest(".addrow"); if (!f) return;
+  e.preventDefault();
+  const inp = f.querySelector(".addin"), btn = f.querySelector(".addbtn");
+  const t = inp.value.trim(); if (!t) { inp.focus(); return; }
+  const obj = {v: DATA[cur].code, sec: f.dataset.sec, t, at: Date.now()};
+  btn.disabled = true;
+  try {
+    if (db) await db.collection("custom").add(obj);
+    else { customs["l" + Date.now().toString(36)] = obj; saveCustomLocal(); }
+    inp.value = ""; inp.blur(); toast("เพิ่มรายการแล้ว"); render();
+  } catch(err) { btn.disabled = false; toast("เพิ่มไม่สำเร็จ ลองอีกครั้ง", true); }
+});
+document.getElementById("list").addEventListener("click", async e => {
+  const d = e.target.closest("[data-del]");
+  if (d) {
+    const cid = d.dataset.del, c = customs[cid]; if (!c) return;
+    if (!confirm("ลบรายการ \"" + c.t + "\" ?")) return;
+    try {
+      if (db) await db.doc("custom/" + cid).delete();
+      else { delete customs[cid]; saveCustomLocal(); render(); }
+      toast("ลบแล้ว");
+    } catch(err) { toast("ลบไม่สำเร็จ", true); }
+    return;
+  }
   const b = e.target.closest("button[data-s]"); if (!b) return;
   const id = b.dataset.id, s = b.dataset.s;
   const next = statusOf(id) === s ? "" : s;
@@ -465,7 +515,7 @@ document.getElementById("list").addEventListener("change", e => {
   writeItem(id, {s: statusOf(id), t: inp.value, at: Date.now()});
 });
 document.addEventListener("focusout", e => {
-  if (pending && e.target.classList && e.target.classList.contains("note")) setTimeout(render, 0);
+  if (pending && e.target.classList && (e.target.classList.contains("note") || e.target.classList.contains("addin"))) setTimeout(render, 0);
 });
 document.getElementById("reset").addEventListener("click", () => {
   if (!confirm("ล้างผลการตรวจของเวอร์ชันนี้ทั้งหมด (จะถูกลบสำหรับทุกคนที่เปิดหน้านี้)?")) return;
@@ -559,6 +609,11 @@ render();
     setLive(false, "เชื่อมฐานข้อมูลไม่ได้: " + (e && e.message || e));
     db = null; return;
   }
+  db.collection("custom").onSnapshot(snap => {
+    const next = {};
+    snap.docs.forEach(d => { next[d.id] = d.data(); });
+    customs = next; saveCustomLocal(); render();
+  }, (err) => toast("โหลดรายการที่เพิ่มเองไม่ได้: " + (err && err.message || err), true));
   db.collection("items").onSnapshot(snap => {
     clearTimeout(timer);
     const next = {};
