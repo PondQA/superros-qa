@@ -84,6 +84,7 @@ body.clean .addrow{border-top:1px solid #f3f4f6}
 body.clean .addin{border:1px solid var(--line);border-radius:8px}
 body.clean .addbtn{background:var(--ink);border-radius:8px;font-weight:500}
 body.clean .tag.new{background:#f3f4f6;color:var(--mut);font-weight:500}
+#logo{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .warp{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:warpin .25s ease-out}
 .warp img{width:100%;height:100%;object-fit:cover}
 .warp span{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.7);font-size:13px;font-weight:700}
@@ -199,7 +200,7 @@ window.FIREBASE_CONFIG = {
  <div class="hero">
   <div class="hero-row">
    <div>
-    <h1>Super rOS 1.7.0</h1>
+    <h1 id="logo">Super rOS 1.7.0</h1>
     <p>QA Checklist · ตรวจทีละเวอร์ชัน</p>
    </div>
    <button type="button" class="live" id="live">กำลังเชื่อมต่อ...</button>
@@ -577,7 +578,7 @@ document.getElementById("mgo").addEventListener("click", async () => {
 const THEME_KEY = "superros-qa-theme";
 try { if (localStorage.getItem(THEME_KEY) === "clean") document.body.classList.add("clean"); } catch(e) {}
 {
-  let taps = 0, tapTimer = null, gifUrl = "warp.gif", gifLoading = false;
+  let gifUrl = "warp.gif", gifLoading = false;
   const preload = () => {
     if (gifLoading) return; gifLoading = true;
     fetch("warp.gif").then(r => r.blob()).then(b => { gifUrl = URL.createObjectURL(b); }).catch(() => {});
@@ -599,23 +600,24 @@ try { if (localStorage.getItem(THEME_KEY) === "clean") document.body.classList.a
     const close = () => {
       if (done) return; done = true; clearTimeout(timer);
       try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch(e) {}
-      ov.remove(); switchTheme();
+      ov.remove();
     };
     ov.addEventListener("click", close);
     const start = () => { timer = setTimeout(close, 4300); };
     if (img.complete) start(); else { img.onload = start; img.onerror = close; }
   };
-  document.getElementById("live").addEventListener("click", () => {
-    taps++;
-    clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 3000);
-    if (taps >= 3) preload();
-    if (taps >= 10) {
-      taps = 0;
-      playWarp();
-    } else if (taps >= 7) {
-      toast("อีก " + (10 - taps) + " ครั้ง");
-    }
-  });
+  const tapper = (el, onTen) => {
+    let n = 0, t = null;
+    el.addEventListener("click", () => {
+      n++;
+      clearTimeout(t); t = setTimeout(() => n = 0, 3000);
+      if (onTen === playWarp && n >= 3) preload();
+      if (n >= 10) { n = 0; onTen(); }
+      else if (n >= 7) toast("อีก " + (10 - n) + " ครั้ง");
+    });
+  };
+  tapper(document.getElementById("live"), switchTheme);
+  tapper(document.getElementById("logo"), playWarp);
 }
 loadLocal();
 document.getElementById("tabs").style.display = "none";
