@@ -17,7 +17,7 @@ body{margin:0;font-family:"Nunito","Sarabun","Noto Sans Thai",system-ui,sans-ser
 .hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
 .hero h1{font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:36px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 4px 0 rgba(0,0,0,.12)}
 .hero p{margin:8px 0 0;opacity:.95;font-weight:700}
-.live{font-size:13px;font-weight:800;background:rgba(255,255,255,.22);padding:6px 14px;border-radius:999px;display:flex;align-items:center;gap:8px}
+.live{border:0;color:inherit;font-family:inherit;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;font-size:13px;font-weight:800;background:rgba(255,255,255,.22);padding:6px 14px;border-radius:999px;display:flex;align-items:center;gap:8px}
 .live::before{content:"";width:9px;height:9px;border-radius:50%;background:#c9d2e6}
 .live.on::before{background:#7dffb0;box-shadow:0 0 0 3px rgba(125,255,176,.4)}
 .tabs{display:flex;gap:8px;margin-top:16px;overflow-x:auto;padding:2px}
@@ -100,7 +100,62 @@ main.wrap{padding-top:10px;padding-bottom:70px;display:grid;grid-template-column
  .seg button{flex:1}
  .meta,.note{margin-left:40px}
 }
+
+/* ===== Clean theme (กดป้ายสถานะ 10 ครั้งเพื่อสลับ) ===== */
+body.clean{--blue:#111827;--pink:#dc2626;--green:#16a34a;--greenbg:#f0fdf4;--yellow:#d97706;--yellowbg:#fffbeb;--pinkbg:#fef2f2;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--card:#fff;background:#f9fafb;font-family:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;font-size:15px}
+body.clean .hero{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:none;padding:20px 24px}
+body.clean .hero::before,body.clean .hero::after{display:none}
+body.clean .hero h1{font-family:inherit;font-size:24px;font-weight:700;text-transform:none;letter-spacing:0;text-shadow:none}
+body.clean .hero p{color:var(--mut);font-weight:400;margin-top:4px}
+body.clean .live{background:#f3f4f6;color:var(--mut);font-weight:500;font-size:12px;padding:5px 12px}
+body.clean .live.on::before{background:var(--green);box-shadow:none}
+body.clean .tab{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:500;box-shadow:none;border-radius:8px;padding:7px 14px}
+body.clean .tab em{background:#f3f4f6;color:var(--mut)}
+body.clean .tab.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
+body.clean .tab.on em{background:rgba(255,255,255,.15);color:#fff}
+body.clean .stat{border:1px solid var(--line);border-radius:10px;box-shadow:none;background:#fff}
+body.clean .stat b{font-family:inherit;font-weight:700;font-size:26px}
+body.clean .stat span{font-weight:400}
+body.clean .stat.pass,body.clean .stat.fail,body.clean .stat.other{background:#fff}
+body.clean .stat.other b{color:var(--yellow)}
+body.clean .bar{height:6px;background:#e5e7eb;box-shadow:none}
+body.clean .bar>div{background:var(--green)}
+body.clean .chip-f,body.clean .btn{border:1px solid var(--line);background:#fff;box-shadow:none;border-radius:8px;font-weight:500;color:var(--ink)}
+body.clean .chip-f.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
+body.clean .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
+body.clean .card{border:1px solid var(--line);border-radius:12px;box-shadow:none}
+body.clean .card h2{background:#fff;border-bottom:1px solid var(--line);font-family:inherit;font-size:15px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)}
+body.clean .card h2 span{font-family:inherit;font-weight:400;background:#f3f4f6}
+body.clean .row{border-bottom:1px solid #f3f4f6}
+body.clean .row.is-pass,body.clean .row.is-fail,body.clean .row.is-other{background:#fff}
+body.clean .row.is-pass{box-shadow:inset 3px 0 0 var(--green)}
+body.clean .row.is-fail{box-shadow:inset 3px 0 0 var(--pink)}
+body.clean .row.is-other{box-shadow:inset 3px 0 0 var(--yellow)}
+body.clean .title{font-weight:400}
+body.clean .n{background:#f3f4f6;color:var(--mut);font-weight:600;font-size:12px;width:24px;height:24px}
+body.clean .seg button{border:1px solid var(--line);background:#fff;font-weight:500;border-radius:8px}
+body.clean .seg .on.b-pass{background:var(--green);border-color:var(--green);box-shadow:none}
+body.clean .seg .on.b-fail{background:var(--pink);border-color:var(--pink);box-shadow:none}
+body.clean .seg .on.b-other{background:var(--yellow);border-color:var(--yellow);color:#fff;box-shadow:none}
+body.clean .note{border:1px solid var(--line);border-radius:8px}
+body.clean .board{gap:12px}
+body.clean .kcol{background:#f3f4f6;border-radius:12px}
+body.clean .kpill{font-weight:600;border-radius:6px}
+body.clean .kcount{font-weight:500}
+body.clean .kcard{border:1px solid var(--line);border-left-width:3px;border-radius:8px;box-shadow:none}
+body.clean .kcode{background:#f3f4f6;color:var(--ink);font-weight:600}
+body.clean .kmini{font-weight:400}
+body.clean .ktitle{font-weight:400}
+body.clean .knote{background:#f9fafb;border:1px solid var(--line)}
+body.clean .kempty{border:1px dashed #d1d5db;font-weight:400}
+body.clean .box{border-radius:12px}
+body.clean .box h3{font-family:inherit;font-size:17px;font-weight:600;text-transform:none;color:var(--ink)}
+body.clean .vopt{border:1px solid var(--line);border-radius:8px;font-weight:500}
+body.clean .vopt input{accent-color:var(--ink)}
+body.clean .toast{border-radius:8px;font-weight:500}
+body.clean .empty{font-weight:400}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -122,7 +177,7 @@ window.FIREBASE_CONFIG = {
     <h1>Super rOS 1.6.1</h1>
     <p>QA Checklist · ตรวจทีละเวอร์ชัน</p>
    </div>
-   <div class="live" id="live">กำลังเชื่อมต่อ...</div>
+   <button type="button" class="live" id="live">กำลังเชื่อมต่อ...</button>
   </div>
  </div>
  <div class="tabs" id="tabs"></div>
@@ -440,6 +495,23 @@ document.getElementById("mgo").addEventListener("click", async () => {
   catch(e) { toast("คัดลอกไม่สำเร็จ", true); }
 });
 
+const THEME_KEY = "superros-qa-theme";
+try { if (localStorage.getItem(THEME_KEY) === "clean") document.body.classList.add("clean"); } catch(e) {}
+{
+  let taps = 0, tapTimer = null;
+  document.getElementById("live").addEventListener("click", () => {
+    taps++;
+    clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 3000);
+    if (taps >= 10) {
+      taps = 0;
+      const on = document.body.classList.toggle("clean");
+      try { localStorage.setItem(THEME_KEY, on ? "clean" : "cute"); } catch(e) {}
+      toast(on ? "เปลี่ยนเป็นธีม Clean" : "กลับเป็นธีมเดิม");
+    } else if (taps >= 7) {
+      toast("อีก " + (10 - taps) + " ครั้ง");
+    }
+  });
+}
 loadLocal();
 document.getElementById("tabs").style.display = "none";
 document.getElementById("stats").style.display = "none";
