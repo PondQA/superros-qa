@@ -206,8 +206,57 @@ const DATA = [
  ]},
  {code:"343", ver:"1.6.1 (343) dev", sections:[
   {name:"การขาย", items:[{t:"แก้หน้าชำระเงินใหม่ตามเอกสาร PO, QA"}]}
+ ]},
+ {code:"344", ver:"1.6.1 (344) dev", sections:[
+  {name:"การขาย", items:[
+   {t:"Grab > ขยายเวลาทำออเดอร์"},
+   {t:"รายการบันทึกเงินสดเข้า-ออก > ปรับคอลัมน์เหตุผล ให้แสดงมากขึ้น"}
+  ]},
+  {name:"การจอง", items:[{t:"การจอง > จองโต๊ะ"}]},
+  {name:"HRM", items:[
+   {t:"FE พนักงาน > ตั้งค่า > สวัสดิการ > กองทุนสงเคราะห์ลูกจ้าง"},
+   {t:"ต่อเส้น export รายงาน การทำงานรายคน, เงินเดือนรวม เส้นใหม่"},
+   {t:"พนักงาน > รายงานทะเบียนพนักงาน > filter > จัดเรียง กดแล้วขึ้น error order_by must be code , name , or salary"}
+  ]},
+  {name:"CRM > สร้าง QR Code", items:[
+   {t:"เมื่อกดเลือกแบบหลายรายการ เอาปุ่มคัดลอกออก"},
+   {t:"แก้แป้นพิมพ์ กรอกคะแนน และ จำนวน QR ใช้แป้นพิมพ์เครื่อง"},
+   {t:"รูป QR Code หาย"},
+   {t:"แก้ icon คัดลอกลิงก์ตาม UI"},
+   {t:"Mobile > เอาปุ่มสร้าง QR code ข้างล่างออก"},
+   {t:"Mobile > QR code ให้คะแนน > ต้องเลื่อนเพื่อปิดได้"},
+   {t:"ปุ่มดาวน์โหลดเมื่อเลือกหลายรายการ ใช้งานไม่ได้"}
+  ]},
+  {name:"CRM", items:[{t:"FE - สมาชิก > สร้างสิทธิพิเศษ > มูลค่าลดท้ายบิล"}]},
+  {name:"KDS", items:[{t:"แก้ตามเอกสาร docs"}]},
+  {name:"แคมเปญ", items:[{t:"แก้หน้าบ้านตามเอกสาร docs"}]},
+  {name:"Printer", items:[
+   {t:"SDK VPOS (Printer Sticker)"},
+   {t:"Updated SDK Star 1.15.0"}
+  ]},
+  {name:"รายงานเครื่องพิมพ์", items:[{t:"เอารอบการขายออก"}]},
+  {name:"เปลี่ยนไอคอน", items:[{t:"รายงานภาพรวมแคมเปญ, รายงานบิลแคมเปญ"}]},
+  {name:"แดชบอร์ด", items:[{t:"แก้ไขให้ default เป็น \"ไม่เทียบข้อมูล\""}]},
+  {name:"รายงาน", items:[
+   {t:"เปลี่ยนไอคอน \"ส่งออกข้อมูล\""},
+   {t:"ซ่อนปุ่ม \"ขอข้อมูลย้อนหลัง\" (ไอคอนรูปจดหมาย)"}
+  ]},
+  {name:"V.Mobile First", items:[{t:"รายงาน > ชื่อรายงาน > เรียงคอลัมน์ไม่ตรงกับ Figma"}]},
+  {name:"แดชบอร์ด > ยอดขาย", items:[{t:"เวอร์ชัน 1.3"}]},
+  {name:"บัญชี", items:[
+   {t:"เพิ่ม ใบลดหนี้"},
+   {t:"เพิ่ม ใบเสร็จรับเงิน"}
+  ]}
+ ]},
+ {code:"staff60", app:"Super Staff", ver:"1.2.1 (60) Server Dev", sections:[
+  {name:"ทั่วไป", items:[{t:"เพิ่มดัก package super staff ตอน login"}]},
+  {name:"การขาย", items:[
+   {t:"ข้อความรายละเอียดจับเซตถูกตัดครึ่งบรรทัดที่ 3 แก้ให้แสดงแค่ 2 บรรทัดตาม UI"},
+   {t:"แก้ไขรายการบิลแท็กจับเซตขึ้นซ้อนกัน"}
+  ]}
  ]}
 ];
+const vname = v => (v.app ? v.app + " " : "") + v.ver;
 
 const LOCAL_KEY = "superros-qa-local-v2";
 const FILTERS = [["all","ทั้งหมด"],["todo","ยังไม่ตรวจ"],["fail","ไม่ผ่าน"],["other","อื่นๆ"]];
@@ -264,7 +313,7 @@ function render(){
 
   document.getElementById("tabs").innerHTML = DATA.map((x, i) => {
     const c = counts(x);
-    return `<button class="tab ${i===cur?"on":""}" data-i="${i}">${esc(x.ver)} <em>${c.done}/${c.total}</em></button>`;
+    return `<button class="tab ${i===cur?"on":""}" data-i="${i}">${esc(vname(x))} <em>${c.done}/${c.total}</em></button>`;
   }).join("");
 
   const c = counts(v);
@@ -297,12 +346,12 @@ function render(){
 
 function boardHtml(){
   const all = [];
-  DATA.forEach(v => flat(v).forEach(it => all.push({...it, vcode: v.code, st: statusOf(it.id), note: (state[it.id] && state[it.id].t) || ""})));
+  DATA.forEach(v => flat(v).forEach(it => all.push({...it, vcode: v.code, vlabel: v.app ? "Staff " + v.code.replace(/\D/g, "") : v.code, st: statusOf(it.id), note: (state[it.id] && state[it.id].t) || ""})));
   const cols = [["pass", "ผ่าน", "#2e7d4f"], ["fail", "ไม่ผ่าน", "#c62828"], ["other", "อื่นๆ", "#b7791f"], ["todo", "ยังไม่เทส", "#5b6b8a"]];
   return `<div class="board">` + cols.map(([k, label, color]) => {
     const list = all.filter(it => k === "todo" ? !it.st : it.st === k);
     const cards = list.map(it => `<div class="kcard" style="border-left-color:${color}">
-      <div class="ktop"><span class="kcode">${esc(it.vcode)}</span><span class="kmini">${esc(it.sec)}</span></div>
+      <div class="ktop"><span class="kcode">${esc(it.vlabel)}</span><span class="kmini">${esc(it.sec)}</span></div>
       <div class="ktitle">${esc(it.t)}</div>
       ${it.note ? `<div class="knote">${esc(it.note)}</div>` : ""}
     </div>`).join("");
@@ -350,7 +399,7 @@ const vlist = document.getElementById("vlist"), modal = document.getElementById(
 function openCopy(){
   vlist.innerHTML = DATA.map((v, i) => {
     const c = counts(v);
-    return `<label class="vopt"><input type="checkbox" value="${i}" checked><span>${esc(v.ver)}</span><em>${c.done}/${c.total} ตรวจแล้ว</em></label>`;
+    return `<label class="vopt"><input type="checkbox" value="${i}" checked><span>${esc(vname(v))}</span><em>${c.done}/${c.total} ตรวจแล้ว</em></label>`;
   }).join("");
   modal.classList.add("show");
 }
@@ -378,7 +427,7 @@ document.getElementById("mgo").addEventListener("click", async () => {
   if (!picks.length) { toast("เลือกอย่างน้อยหนึ่งเวอร์ชัน", true); return; }
   const lines = [];
   picks.forEach(v => {
-    lines.push("Super rOS " + v.ver);
+    lines.push((v.app || "Super rOS") + " " + v.ver);
     flat(v).forEach(it => {
       const s = statusOf(it.id);
       const icon = s === "pass" ? "✅" : s === "fail" ? "❌" : s === "other" ? "❓" : "⬜";
