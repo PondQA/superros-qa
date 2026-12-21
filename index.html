@@ -42,6 +42,14 @@ body{margin:0;font-family:"Nunito","Sarabun","Noto Sans Thai",system-ui,sans-ser
 .btn{border:0;border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:800;font-size:13px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line)}
 .btn.primary{background:linear-gradient(90deg,#ff4f8b,#ff8fb8);color:#fff;box-shadow:0 3px 0 #d93f73}
 main.wrap{padding-top:10px;padding-bottom:70px;display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px;align-items:start}
+main.wrap.as-list{grid-template-columns:1fr;max-width:980px}
+.vsw{display:inline-flex;background:#fff;border-radius:999px;padding:3px;gap:2px;box-shadow:0 3px 0 var(--line);margin-left:6px}
+.vsw button{border:0;background:none;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;font-weight:800;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.vsw button svg{width:14px;height:14px}
+.vsw button.on{background:var(--blue);color:#fff}
+body.clean .vsw{border:1px solid var(--line);border-radius:8px;box-shadow:none}
+body.clean .vsw button{border-radius:6px;font-weight:500}
+body.clean .vsw button.on{background:var(--ink)}
 .card{background:var(--card);border-radius:24px;box-shadow:0 6px 0 var(--line);overflow:hidden}
 .card h2{margin:0;font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.3px;padding:14px 18px;background:linear-gradient(90deg,#e6f1ff,#ffeaf4);display:flex;justify-content:space-between;align-items:center;color:var(--blue)}
 .card h2 span{font-family:"Nunito",system-ui,sans-serif;text-transform:none;font-size:12px;font-weight:800;background:#fff;color:var(--mut);border-radius:999px;padding:3px 10px}
@@ -317,6 +325,13 @@ const LOCAL_KEY = "superros-qa-local-v2";
 const FILTERS = [["all","ทั้งหมด"],["todo","ยังไม่ตรวจ"],["fail","ไม่ผ่าน"],["other","อื่นๆ"]];
 let state = {};
 let db = null, cur = 0, filter = "all", pending = false, boardMode = true;
+const VIEW_KEY = "superros-qa-view";
+let view = "grid";
+try { if (localStorage.getItem(VIEW_KEY) === "list") view = "list"; } catch(e) {}
+const ICONS = {
+  grid: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>',
+  list: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2.5" rx="1.2"/><rect x="1" y="6.75" width="14" height="2.5" rx="1.2"/><rect x="1" y="11.5" width="14" height="2.5" rx="1.2"/></svg>'
+};
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function saveLocal(){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e) {} }
@@ -380,7 +395,10 @@ function render(){
   ].map(([l, n, k]) => `<div class="stat ${k}"><b>${n}</b><span>${l}</span></div>`).join("");
 
   document.getElementById("filters").innerHTML = FILTERS.map(([k, l]) =>
-    `<button class="chip-f ${filter===k?"on":""}" data-f="${k}">${l}</button>`).join("");
+    `<button class="chip-f ${filter===k?"on":""}" data-f="${k}">${l}</button>`).join("") +
+    `<span class="vsw">${[["grid","Grid"],["list","List"]].map(([k, l]) =>
+      `<button type="button" class="${view===k?"on":""}" data-view="${k}" aria-pressed="${view===k}">${ICONS[k]}${l}</button>`).join("")}</span>`;
+  document.getElementById("list").classList.toggle("as-list", !boardMode && view === "list");
 
   if (boardMode) { document.getElementById("list").innerHTML = boardHtml(); return; }
   const items = flat(v);
@@ -426,6 +444,12 @@ document.getElementById("tabs").addEventListener("click", e => {
   cur = +b.dataset.i; render();
 });
 document.getElementById("filters").addEventListener("click", e => {
+  const vb = e.target.closest("[data-view]");
+  if (vb) {
+    view = vb.dataset.view;
+    try { localStorage.setItem(VIEW_KEY, view); } catch(err) {}
+    render(); return;
+  }
   const b = e.target.closest(".chip-f"); if (!b) return;
   filter = b.dataset.f; render();
 });
