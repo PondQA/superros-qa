@@ -101,6 +101,24 @@ body.clean .tag.new{background:#f3f4f6;color:var(--mut);font-weight:500}
 .modal.show{display:flex}
 .box{background:#fff;border-radius:26px;padding:22px;width:min(460px,100%);box-shadow:0 20px 50px rgba(0,0,0,.2)}
 .box h3{margin:0 0 14px;font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:18px;text-transform:uppercase;color:var(--blue)}
+.tab.add{color:var(--pink);border-style:dashed}
+.tab .x{font-style:normal;font-size:15px;line-height:1;opacity:.8;margin-left:2px;padding:0 2px;border-radius:6px}
+.tab .x:hover{opacity:1;background:rgba(255,255,255,.25)}
+.box.wide{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.flab{display:block;font-weight:800;font-size:13px;color:var(--mut);margin:10px 0 6px}
+.fin{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none}
+.fin:focus{border-color:var(--blue)}
+textarea.fin{min-height:200px;resize:vertical;line-height:1.5}
+.pv{margin-top:12px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px;max-height:220px;overflow:auto;font-size:14px}
+.pv b{display:block;color:var(--blue);margin-top:6px}
+.pv b:first-child{margin-top:0}
+.pv div{padding-left:14px;position:relative}
+.pv div::before{content:"•";position:absolute;left:2px;color:var(--mut)}
+.pv .muted{color:var(--mut);font-weight:700}
+body.clean .tab.add{color:var(--ink)}
+body.clean .fin{border:1px solid var(--line);border-radius:8px}
+body.clean .pv{border:1px dashed var(--line);border-radius:8px}
+body.clean .pv b{color:var(--ink)}
 .vopt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;margin-bottom:8px;cursor:pointer;font-weight:800}
 .vopt input{width:18px;height:18px;accent-color:var(--pink)}
 .vopt em{margin-left:auto;font-style:normal;color:var(--mut);font-size:13px}
@@ -223,6 +241,15 @@ window.FIREBASE_CONFIG = {
 </div>
 <main class="wrap" id="list"></main>
 <div class="toast" id="toast"></div>
+<div class="modal" id="addv"><form class="box wide" id="addvForm">
+ <h3>เพิ่มเวอร์ชันใหม่</h3>
+ <label class="flab" for="avName">ชื่อเวอร์ชัน</label>
+ <input class="fin" id="avName" maxlength="90" placeholder="เช่น Super rOS 1.6.1 (347) dev หรือ Super Staff 1.2.1 (61) Server Dev">
+ <label class="flab" for="avText">รายการ (วางข้อความได้เลย: บรรทัดที่ไม่มีขีดคือหมวด, บรรทัดที่ขึ้นต้นด้วย - คือรายการ)</label>
+ <textarea class="fin" id="avText" placeholder="การขาย&#10;- Grab > ขยายเวลาทำออเดอร์&#10;- รายการบันทึกเงินสดเข้า-ออก&#10;&#10;HRM&#10;- FE พนักงาน > ตั้งค่า"></textarea>
+ <div class="pv" id="avPrev"><span class="muted">ตัวอย่างจะแสดงที่นี่</span></div>
+ <div class="mfoot"><button type="button" class="btn" id="avCancel">ยกเลิก</button><button type="submit" class="btn primary" id="avSave">บันทึกเวอร์ชัน</button></div>
+</form></div>
 <div class="modal" id="modal"><div class="box">
  <h3>เลือกเวอร์ชันที่จะคัดลอก</h3>
  <div id="vlist"></div>
@@ -231,7 +258,7 @@ window.FIREBASE_CONFIG = {
 </div></div>
 
 <script>
-const DATA = [
+const BASE = [
  {code:"340", ver:"1.6.1 (340) dev", sections:[
   {name:"การขาย", items:[
    {t:"FE - ชำระเงิน > ปรับดีไซน์ใหม่"},
@@ -363,6 +390,58 @@ const DATA = [
  ]}
 ];
 const vname = v => (v.app ? v.app + " " : "") + v.ver;
+let userVersions = {};
+const UV_KEY = "superros-qa-versions-v1";
+try { userVersions = JSON.parse(localStorage.getItem(UV_KEY) || "{}"); } catch(e) { userVersions = {}; }
+let DATA = BASE.slice();
+function rebuildData(){
+  const keep = DATA[cur] && DATA[cur].code;
+  const extra = Object.entries(userVersions)
+    .filter(([, u]) => u && typeof u.ver === "string" && Array.isArray(u.sections))
+    .sort((a, b) => (a[1].at || 0) - (b[1].at || 0))
+    .map(([code, u]) => ({code, app: u.app || "", ver: u.ver, user: true,
+      sections: u.sections.filter(x => x && typeof x.name === "string" && Array.isArray(x.items))
+        .map(x => ({name: x.name, items: x.items.filter(t => typeof t === "string").map(t => ({t}))}))}));
+  DATA = BASE.concat(extra);
+  const i = DATA.findIndex(v => v.code === keep);
+  cur = i >= 0 ? i : Math.min(cur, DATA.length - 1);
+}
+function vlabel(v){
+  const m = v.ver.match(/\((\d+)\)/);
+  const num = m ? m[1] : (/^\d+$/.test(v.code) ? v.code : v.ver);
+  return v.app ? v.app.replace(/^Super\s+/i, "") + " " + num : num;
+}
+function parseList(text){
+  const secs = []; let curSec = null;
+  const getSec = name => {
+    let x = secs.find(s => s.name === name);
+    if (!x) { x = {name, items: []}; secs.push(x); }
+    return x;
+  };
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim(); if (!line) return;
+    const im = line.match(/^(?:[-–—•*●▪]|\d+[.)])\s*(.*)$/);
+    if (im) {
+      const t = im[1].trim(); if (!t) return;
+      if (!curSec) curSec = getSec("ทั่วไป");
+      if (!curSec.items.includes(t)) curSec.items.push(t);
+    } else {
+      const name = line.replace(/^[^\p{L}\p{N}]+/u, "").trim(); if (!name) return;
+      if (curSec && !curSec.items.length && !name.includes(">")) {
+        secs.splice(secs.indexOf(curSec), 1);
+        curSec = getSec(curSec.name + " > " + name);
+      } else curSec = getSec(name);
+    }
+  });
+  return secs.filter(s => s.items.length).slice(0, 60).map(s => ({name: s.name.slice(0, 190), items: s.items.slice(0, 200).map(t => t.slice(0, 500))}));
+}
+function splitName(full){
+  const m = full.match(/^(.*?)\s*(\d+\.\d+[\s\S]*)$/);
+  let app = m ? m[1].trim() : "", ver = m ? m[2].trim() : full.trim();
+  ver = ver.replace(/^(\d+(?:\.\d+)+)\s*\(/, "$1 (");
+  if (/^super\s*ros$/i.test(app)) app = "";
+  return {app: app.slice(0, 40), ver: ver.slice(0, 60)};
+}
 
 const LOCAL_KEY = "superros-qa-local-v2";
 const FILTERS = [["all","ทั้งหมด"],["todo","ยังไม่ตรวจ"],["fail","ไม่ผ่าน"],["other","อื่นๆ"]];
@@ -439,8 +518,9 @@ function render(){
 
   document.getElementById("tabs").innerHTML = DATA.map((x, i) => {
     const c = counts(x);
-    return `<button class="tab ${i===cur?"on":""}" data-i="${i}">${esc(vname(x))} <em>${c.done}/${c.total}</em></button>`;
-  }).join("");
+    const x_ = x.user && i === cur ? `<i class="x" data-delv="${esc(x.code)}" title="ลบเวอร์ชันนี้" aria-label="ลบเวอร์ชันนี้">×</i>` : "";
+    return `<button class="tab ${i===cur?"on":""}" data-i="${i}">${esc(vname(x))} <em>${c.done}/${c.total}</em>${x_}</button>`;
+  }).join("") + `<button class="tab add" id="addVer" type="button">+ เพิ่มเวอร์ชัน</button>`;
 
   const c = counts(v);
   const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
@@ -476,7 +556,7 @@ function render(){
 
 function boardHtml(){
   const all = [];
-  DATA.forEach(v => flat(v).forEach(it => all.push({...it, vcode: v.code, vlabel: v.app ? "Staff " + v.code.replace(/\D/g, "") : v.code, st: statusOf(it.id), note: (state[it.id] && state[it.id].t) || ""})));
+  DATA.forEach(v => flat(v).forEach(it => all.push({...it, vcode: v.code, vlabel: vlabel(v), st: statusOf(it.id), note: (state[it.id] && state[it.id].t) || ""})));
   const cols = [["pass", "ผ่าน", "#2e7d4f"], ["fail", "ไม่ผ่าน", "#c62828"], ["other", "อื่นๆ", "#b7791f"], ["todo", "ยังไม่เทส", "#5b6b8a"]];
   return `<div class="board">` + cols.map(([k, label, color]) => {
     const list = all.filter(it => k === "todo" ? !it.st : it.st === k);
@@ -496,9 +576,63 @@ async function writeItem(id, obj){
   }
 }
 
-document.getElementById("tabs").addEventListener("click", e => {
-  const b = e.target.closest(".tab"); if (!b) return;
+document.getElementById("tabs").addEventListener("click", async e => {
+  if (e.target.closest("#addVer")) { openAddVer(); return; }
+  const dx = e.target.closest("[data-delv]");
+  if (dx) {
+    const code = dx.dataset.delv, u = userVersions[code]; if (!u) return;
+    if (!confirm("ลบเวอร์ชัน \"" + vname({app: u.app, ver: u.ver}) + "\" ทั้งแท็บ?")) return;
+    try {
+      if (db) await db.doc("versions/" + code).delete();
+      else { delete userVersions[code]; saveUV(); rebuildData(); render(); }
+      toast("ลบเวอร์ชันแล้ว");
+    } catch(err) { toast("ลบไม่สำเร็จ", true); }
+    return;
+  }
+  const b = e.target.closest(".tab[data-i]"); if (!b) return;
   cur = +b.dataset.i; render();
+});
+function saveUV(){ try { localStorage.setItem(UV_KEY, JSON.stringify(userVersions)); } catch(e) {} }
+const addv = document.getElementById("addv"), avName = document.getElementById("avName"), avText = document.getElementById("avText"), avPrev = document.getElementById("avPrev");
+function avParsed(){
+  let name = avName.value.trim(), text = avText.value;
+  const lines = text.split(/\r?\n/), first = (lines.find(l => l.trim()) || "").trim();
+  if (/^[^\p{L}\p{N}]*super\s/iu.test(first) && /\d+\.\d+/.test(first)) {
+    if (!name) name = first.replace(/^[^\p{L}\p{N}]+/u, "");
+    text = text.replace(first, "");
+  }
+  return {name, sections: parseList(text)};
+}
+function drawPreview(){
+  const {name, sections} = avParsed();
+  const n = sections.reduce((a, s) => a + s.items.length, 0);
+  avPrev.innerHTML = (name ? `<span class="muted">${esc(name)} · ${sections.length} หมวด · ${n} รายการ</span>` : `<span class="muted">ใส่ชื่อเวอร์ชัน · ${sections.length} หมวด · ${n} รายการ</span>`) +
+    sections.map(s => `<b>${esc(s.name)}</b>` + s.items.map(t => `<div>${esc(t)}</div>`).join("")).join("");
+}
+function openAddVer(){ addv.classList.add("show"); drawPreview(); setTimeout(() => avName.focus(), 50); }
+function closeAddVer(){ addv.classList.remove("show"); }
+avName.addEventListener("input", drawPreview);
+avText.addEventListener("input", drawPreview);
+document.getElementById("avCancel").addEventListener("click", closeAddVer);
+addv.addEventListener("click", e => { if (e.target === addv) closeAddVer(); });
+document.getElementById("addvForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const {name, sections} = avParsed();
+  if (!name) { toast("ใส่ชื่อเวอร์ชันก่อน", true); avName.focus(); return; }
+  if (!sections.length) { toast("ยังไม่มีรายการ (ขึ้นต้นบรรทัดด้วย - )", true); avText.focus(); return; }
+  const {app, ver} = splitName(name);
+  const code = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const obj = {app, ver, sections, at: Date.now()};
+  const btn = document.getElementById("avSave"); btn.disabled = true;
+  try {
+    if (db) await db.doc("versions/" + code).set(obj);
+    userVersions[code] = obj; saveUV(); rebuildData();
+    cur = DATA.findIndex(v => v.code === code);
+    avName.value = ""; avText.value = ""; closeAddVer();
+    if (boardMode) document.getElementById("board").click(); else render();
+    toast("เพิ่มเวอร์ชันแล้ว");
+  } catch(err) { toast("บันทึกไม่สำเร็จ: " + (err && err.message || err), true); }
+  btn.disabled = false;
 });
 document.getElementById("filters").addEventListener("click", e => {
   const vb = e.target.closest("[data-view]");
@@ -647,6 +781,7 @@ try { if (localStorage.getItem(THEME_KEY) === "clean") document.body.classList.a
   tapper(document.getElementById("live"), switchTheme);
   tapper(document.getElementById("logo"), playWarp);
 }
+rebuildData();
 loadLocal();
 document.getElementById("tabs").style.display = "none";
 document.getElementById("stats").style.display = "none";
@@ -670,6 +805,11 @@ render();
     setLive(false, "เชื่อมฐานข้อมูลไม่ได้: " + (e && e.message || e));
     db = null; return;
   }
+  db.collection("versions").onSnapshot(snap => {
+    const next = {};
+    snap.docs.forEach(d => { next[d.id] = d.data(); });
+    userVersions = next; saveUV(); rebuildData(); render();
+  }, (err) => toast("โหลดเวอร์ชันที่เพิ่มเองไม่ได้: " + (err && err.message || err), true));
   db.collection("custom").onSnapshot(snap => {
     const next = {};
     snap.docs.forEach(d => { next[d.id] = d.data(); });

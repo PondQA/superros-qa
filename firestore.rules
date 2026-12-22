@@ -17,5 +17,16 @@ service cloud.firestore {
         && request.resource.data.t.size() <= 500;
       allow delete: if true;
     }
+    match /versions/{id} {
+      allow read: if true;
+      allow create, update: if id.matches('u[0-9a-z]{4,30}')
+        && request.resource.data.keys().hasOnly(['app','ver','sections','at'])
+        && request.resource.data.app is string && request.resource.data.app.size() <= 40
+        && request.resource.data.ver is string && request.resource.data.ver.size() > 0
+        && request.resource.data.ver.size() <= 60
+        && request.resource.data.sections is list && request.resource.data.sections.size() > 0
+        && request.resource.data.sections.size() <= 60;
+      allow delete: if true;
+    }
   }
 }
