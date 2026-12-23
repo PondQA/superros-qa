@@ -139,6 +139,28 @@ body.toon .lkadd button{border:2.5px solid var(--outline)}
 .apkact .lkadd{margin-left:0}
 .card.nolink h2{opacity:.75}
 body.clean .apkhead h2,body.toon .apkhead h2{font-family:inherit;text-transform:none}
+.neko{position:fixed;left:0;top:0;width:76px;height:58px;z-index:40;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+.neko svg{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+.neko .leg{transform-box:fill-box;transform-origin:50% 0}
+.neko .tail{transform-box:fill-box;transform-origin:100% 100%;animation:nekotail 1.6s ease-in-out infinite alternate}
+.neko.walk .la{animation:nekostep .28s ease-in-out infinite alternate}
+.neko.walk .lb{animation:nekostep .28s ease-in-out infinite alternate-reverse}
+.neko.walk .bod{animation:nekobob .28s ease-in-out infinite alternate}
+.neko.run .la,.neko.run .lb{animation-duration:.12s}
+.neko .shut,.neko.sleep .open{display:none}
+.neko.sleep .shut{display:inline}
+.neko.sleep .tail{animation-duration:4s}
+.neko.sit .leg,.neko.sleep .leg{transform:scaleY(.55)}
+.neko.sit .bod,.neko.sleep .bod{transform:translateY(5px)}
+.neko .zz{position:absolute;right:-6px;top:-14px;font:800 14px/1 system-ui,sans-serif;color:#7c6ba8;opacity:0}
+.neko.sleep .zz{animation:nekoz 2.2s ease-in-out infinite}
+.neko .say{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;background:#fff;color:#5a3825;border:2px solid #5a3825;border-radius:12px;padding:3px 9px;font:800 13px/1.3 "Mali","Nunito",system-ui,sans-serif;white-space:nowrap;animation:nekosay 1.6s ease-out forwards;pointer-events:none}
+@keyframes nekostep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes nekobob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes nekotail{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@keyframes nekoz{0%{opacity:0;transform:translate(0,4px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-16px) scale(1.15)}}
+@keyframes nekosay{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
+@media(prefers-reduced-motion:reduce){.neko .leg,.neko .bod,.neko .tail,.neko .zz{animation:none !important}}
 .addrow{display:flex;gap:8px;padding:12px 16px;border-top:2px dashed var(--line)}
 .addin{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;background:#fff;outline:none}
 .addin:focus{border-color:var(--blue)}
@@ -1177,6 +1199,93 @@ document.getElementById("links").addEventListener("click", async e => {
     catch(err) { toast("ลบไม่สำเร็จ", true); }
   }
 });
+/* ===== แมวเดินเล่นเมื่อไม่มีการใช้งาน 1 นาที ===== */
+{
+  const IDLE_MS = 60000, SPEED = 70;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SVG = `<svg viewBox="0 0 80 60" aria-hidden="true">
+    <path class="tail" d="M16 34C6 32 2 22 6 12" stroke="#5a3825" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path class="tail" d="M16 34C6 32 2 22 6 12" stroke="#f4a65c" stroke-width="5" fill="none" stroke-linecap="round" style="animation-delay:0s"/>
+    <g class="leg lb"><rect x="21" y="40" width="7" height="14" rx="3.5" fill="#f4a65c" stroke="#5a3825" stroke-width="2"/></g>
+    <g class="leg la"><rect x="45" y="40" width="7" height="14" rx="3.5" fill="#f4a65c" stroke="#5a3825" stroke-width="2"/></g>
+    <g class="bod">
+      <ellipse cx="36" cy="36" rx="23" ry="13" fill="#f4a65c" stroke="#5a3825" stroke-width="2.5"/>
+      <ellipse cx="40" cy="42" rx="12" ry="5.5" fill="#fff3e2"/>
+      <path d="M26 25q2 5 0 9M33 24q2 5 0 9M40 24q2 5 0 8" stroke="#d9823a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M50 16 52 3 60 11z M66 11 73 3 72 16z" fill="#f4a65c" stroke="#5a3825" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M53 8 54 12 57 11z M69 8 70 12 67 11z" fill="#ffb3a7"/>
+      <circle cx="62" cy="22" r="13" fill="#f4a65c" stroke="#5a3825" stroke-width="2.5"/>
+      <ellipse cx="64" cy="28" rx="7" ry="5" fill="#fff3e2"/>
+      <g class="open"><circle cx="58" cy="20" r="2.4" fill="#3a2418"/><circle cx="68" cy="20" r="2.4" fill="#3a2418"/><circle cx="58.8" cy="19.2" r=".8" fill="#fff"/><circle cx="68.8" cy="19.2" r=".8" fill="#fff"/></g>
+      <g class="shut"><path d="M55.5 20.5q2.5 2 5 0M65.5 20.5q2.5 2 5 0" stroke="#3a2418" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+      <path d="M62 25.5l1.6 1.4 1.6-1.4z" fill="#ff8a8a"/>
+      <path d="M61 28q2.6 2 5 0" stroke="#3a2418" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="54.5" cy="26" rx="2.6" ry="1.6" fill="#ffb3a7" opacity=".8"/><ellipse cx="72" cy="26" rx="2.6" ry="1.6" fill="#ffb3a7" opacity=".8"/>
+      <path d="M52 26h-7M52 28.5l-6 2M74 26h6M74 28.5l5 2" stroke="#5a3825" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+    <g class="leg la"><rect x="25" y="41" width="7" height="14" rx="3.5" fill="#f9be82" stroke="#5a3825" stroke-width="2"/></g>
+    <g class="leg lb"><rect x="49" y="41" width="7" height="14" rx="3.5" fill="#f9be82" stroke="#5a3825" stroke-width="2"/></g>
+  </svg><span class="zz">z</span>`;
+  const SAYS = ["เมี้ยว~", "เหมียว!", "ตรวจเสร็จยัง?", "ขอขนมหน่อย", "พักก่อนนะ", "งือ~"];
+  let cat = null, x = 0, y = 0, tx = 0, ty = 0, face = 1, state = "", raf = 0, last = 0, waitUntil = 0, leaving = false, idleT = 0;
+  const W = () => innerWidth, H = () => innerHeight, CW = 76, CH = 58;
+  const place = () => { cat.style.transform = `translate(${x}px,${y}px) scaleX(${face})`; };
+  const setState = st => { state = st; cat.className = "neko " + st; };
+  const pick = () => { tx = 10 + Math.random() * (W() - CW - 20); ty = H() * .35 + Math.random() * (H() * .65 - CH - 10); };
+  function loop(t){
+    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    if (state === "walk" || state === "run") {
+      const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy), sp = state === "run" ? SPEED * 4.5 : SPEED;
+      if (d < 3) {
+        if (leaving) { cat.remove(); cat = null; leaving = false; cancelAnimationFrame(raf); return; }
+        const r = Math.random();
+        setState(r < .45 ? "sit" : r < .7 ? "sleep" : "walk");
+        if (state === "walk") pick(); else waitUntil = t + (state === "sleep" ? 7000 + Math.random() * 6000 : 2000 + Math.random() * 3000);
+      } else {
+        x += dx / d * sp * dt; y += dy / d * sp * dt;
+        if (Math.abs(dx) > 1) face = dx > 0 ? 1 : -1;
+      }
+    } else if (t > waitUntil) { pick(); setState("walk"); }
+    place();
+    raf = requestAnimationFrame(loop);
+  }
+  function spawn(){
+    if (cat || document.hidden || document.querySelector(".modal.show, .warp, .tpick")) return;
+    cat = document.createElement("div");
+    cat.innerHTML = SVG;
+    cat.setAttribute("role", "img"); cat.setAttribute("aria-label", "แมวเดินเล่น");
+    const fromLeft = Math.random() < .5;
+    x = fromLeft ? -CW : W(); y = H() * .55 + Math.random() * (H() * .4 - CH); face = fromLeft ? 1 : -1;
+    document.body.appendChild(cat);
+    if (reduce) { x = W() - CW - 16; y = H() - CH - 16; setState("sleep"); place(); return; }
+    pick(); setState("walk"); place();
+    last = 0; raf = requestAnimationFrame(loop);
+    cat.addEventListener("click", e => {
+      e.stopPropagation();
+      const b = document.createElement("span"); b.className = "say";
+      b.textContent = SAYS[Math.floor(Math.random() * SAYS.length)];
+      b.style.transform = `translateX(-50%) scaleX(${face})`;
+      cat.appendChild(b); setTimeout(() => b.remove(), 1700);
+      if (state !== "walk" && state !== "run") { setState("sit"); waitUntil = performance.now() + 2500; }
+    });
+  }
+  function shoo(){
+    if (!cat || leaving) return;
+    if (reduce) { cat.remove(); cat = null; return; }
+    leaving = true; tx = x + CW / 2 < W() / 2 ? -CW - 20 : W() + 20; ty = y; setState("run");
+  }
+  const arm = () => { clearTimeout(idleT); idleT = setTimeout(spawn, IDLE_MS); };
+  const active = e => {
+    if (cat && e && e.target && e.target.closest && e.target.closest(".neko")) return;
+    if (e && e.type !== "pointermove") shoo();
+    arm();
+  };
+  ["pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => addEventListener(ev, active, {passive: true, capture: true}));
+  addEventListener("pointermove", active, {passive: true});
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(idleT); else arm(); });
+  arm();
+}
+
 rebuildData();
 loadLocal();
 setMode(location.hash === "#apk" ? "apk" : "board");
