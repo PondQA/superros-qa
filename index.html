@@ -94,6 +94,16 @@ body.toon .links{border:3px solid var(--outline);box-shadow:4px 4px 0 var(--outl
 body.toon .lkin{border:2.5px solid var(--outline)}
 body.toon .lkadd button{border:2.5px solid var(--outline)}
 @media(max-width:640px){.lkadd{margin-left:0;width:100%}.lkin.u{flex:1}}
+.apkhead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:-4px}
+.apkhead h2{margin:0;font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:22px;color:var(--blue);text-transform:uppercase}
+.apkhead p{margin:2px 0 0;color:var(--mut);font-weight:700;font-size:14px}
+.apkbody{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.apklinks{display:flex;flex-wrap:wrap;gap:8px}
+.apklinks .none{font-size:13px;color:var(--mut)}
+.apkact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.apkact .lkadd{margin-left:0}
+.card.nolink h2{opacity:.75}
+body.clean .apkhead h2,body.toon .apkhead h2{font-family:inherit;text-transform:none}
 .addrow{display:flex;gap:8px;padding:12px 16px;border-top:2px dashed var(--line)}
 .addin{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;background:#fff;outline:none}
 .addin:focus{border-color:var(--blue)}
@@ -384,6 +394,7 @@ window.FIREBASE_CONFIG = {
  <div class="bottom">
   <div class="filters" id="filters"></div>
   <div class="acts">
+   <button class="btn" id="apkBtn">รวม APK</button>
    <button class="btn" id="board">สรุปผล</button>
    <button class="btn primary" id="copy">คัดลอกสรุปผล</button>
    <button class="btn" id="reset">ล้างเวอร์ชันนี้</button>
@@ -688,6 +699,7 @@ function render(){
       `<button type="button" class="${view===k?"on":""}" data-view="${k}" aria-pressed="${view===k}">${ICONS[k]}${l}</button>`).join("")}</span>`;
   document.getElementById("list").classList.toggle("as-list", !boardMode && view === "list");
 
+  if (mode === "apk") { const L = document.getElementById("list"); L.classList.add("as-list"); L.innerHTML = apkHtml(); return; }
   if (boardMode) { document.getElementById("list").innerHTML = boardHtml(); return; }
   const items = flat(v);
   const match = it => {
@@ -781,7 +793,7 @@ document.getElementById("addvForm").addEventListener("submit", async e => {
     userVersions[code] = obj; saveUV(); rebuildData();
     cur = DATA.findIndex(v => v.code === code);
     avName.value = ""; avText.value = ""; closeAddVer();
-    if (boardMode) document.getElementById("board").click(); else render();
+    setMode("list");
     toast("เพิ่มเวอร์ชันแล้ว");
   } catch(err) { toast("บันทึกไม่สำเร็จ: " + (err && err.message || err), true); }
   btn.disabled = false;
@@ -850,16 +862,54 @@ function openCopy(){
   modal.classList.add("show");
 }
 function closeCopy(){ modal.classList.remove("show"); }
-document.getElementById("board").addEventListener("click", () => {
-  boardMode = !boardMode;
-  const hide = boardMode ? "none" : "";
-  document.getElementById("tabs").style.display = hide;
-  document.getElementById("stats").style.display = hide;
+let mode = "board";
+function setMode(m){
+  mode = m; boardMode = m === "board";
+  const hide = m === "list" ? "" : "none";
+  ["tabs", "stats", "filters", "links"].forEach(id => document.getElementById(id).style.display = hide);
   document.getElementById("bar").parentElement.style.display = hide;
-  document.getElementById("filters").style.display = hide;
-  document.getElementById("links").style.display = hide;
-  document.getElementById("board").textContent = boardMode ? "กลับไปรายการ" : "สรุปผล";
+  document.getElementById("board").textContent = m === "board" ? "กลับไปรายการ" : "สรุปผล";
+  document.getElementById("apkBtn").textContent = m === "apk" ? "กลับไปรายการ" : "รวม APK";
+  const want = m === "apk" ? "#apk" : "";
+  if (location.hash !== want) history.replaceState(null, "", location.pathname + location.search + want);
   render();
+  if (m === "apk") scrollTo(0, 0);
+}
+document.getElementById("board").addEventListener("click", () => setMode(mode === "board" ? "list" : "board"));
+document.getElementById("apkBtn").addEventListener("click", () => setMode(mode === "apk" ? "list" : "apk"));
+addEventListener("hashchange", () => { if (location.hash === "#apk" && mode !== "apk") setMode("apk"); });
+function apkHtml(){
+  const rows = DATA.map((v, i) => ({v, i, ls: linksOf(v.code)})).reverse();
+  const have = rows.filter(r => r.ls.length).length;
+  return `<div class="apkhead"><div><h2>รวม APK</h2><p>${have} จาก ${rows.length} เวอร์ชันมีลิงก์ · เวอร์ชันใหม่อยู่บนสุด</p></div></div>` +
+    rows.map(({v, i, ls}) => `<section class="card ${ls.length ? "" : "nolink"}"><h2>${esc(vname(v))}<span>${ls.length} ลิงก์</span></h2><div class="apkbody">
+      <div class="apklinks">${ls.length ? ls.map((x, j) => `<span class="lk"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" title="${esc(x.u)}"><b>${esc(x.l)}</b>${esc(x.u.replace(/^https?:\/\//i, ""))}</a><button type="button" data-acopy="${esc(v.code)}|${j}">คัดลอก</button><button type="button" data-adel="${esc(v.code)}|${j}" aria-label="ลบลิงก์">×</button></span>`).join("") : `<span class="none">ยังไม่มีลิงก์</span>`}</div>
+      <div class="apkact"><form class="lkadd apkadd" data-code="${esc(v.code)}"><input class="lkin l" maxlength="20" placeholder="APK" aria-label="ชื่อลิงก์"><input class="lkin u" maxlength="500" inputmode="url" placeholder="https://..." aria-label="URL"><button type="submit">+ เพิ่มลิงก์</button></form><button type="button" class="btn" data-goto="${i}">ไปที่เวอร์ชัน →</button></div>
+    </div></section>`).join("");
+}
+document.getElementById("list").addEventListener("submit", async e => {
+  const f = e.target.closest(".apkadd"); if (!f) return;
+  e.preventDefault();
+  const code = f.dataset.code, L = f.querySelector(".l"), U = f.querySelector(".u");
+  let u = U.value.trim(); const l = L.value.trim() || "APK";
+  if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+  if (!u || !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(u)) { toast("ใส่ URL ให้ถูกต้อง", true); U.focus(); return; }
+  try { L.value = ""; U.value = ""; U.blur(); await saveLinks(code, linksOf(code).concat({l, u})); render(); toast("เพิ่มลิงก์แล้ว"); }
+  catch(err) { toast("บันทึกลิงก์ไม่สำเร็จ", true); }
+});
+document.getElementById("list").addEventListener("click", async e => {
+  const g = e.target.closest("[data-goto]");
+  if (g) { cur = +g.dataset.goto; setMode("list"); return; }
+  const c = e.target.closest("[data-acopy]"), d = e.target.closest("[data-adel]");
+  if (!c && !d) return;
+  const [code, j] = (c || d).dataset[c ? "acopy" : "adel"].split("|"), x = linksOf(code)[+j]; if (!x) return;
+  if (c) {
+    try { await navigator.clipboard.writeText(x.u); toast("คัดลอกลิงก์แล้ว"); } catch(err) { toast("คัดลอกไม่สำเร็จ", true); }
+    return;
+  }
+  if (!confirm("ลบลิงก์ " + x.l + " ?")) return;
+  try { await saveLinks(code, linksOf(code).filter((_, k) => k !== +j)); render(); toast("ลบลิงก์แล้ว"); }
+  catch(err) { toast("ลบไม่สำเร็จ", true); }
 });
 document.getElementById("copy").addEventListener("click", openCopy);
 document.getElementById("mcancel").addEventListener("click", closeCopy);
@@ -1030,13 +1080,7 @@ document.getElementById("links").addEventListener("click", async e => {
 });
 rebuildData();
 loadLocal();
-document.getElementById("tabs").style.display = "none";
-document.getElementById("stats").style.display = "none";
-document.getElementById("bar").parentElement.style.display = "none";
-document.getElementById("filters").style.display = "none";
-document.getElementById("links").style.display = "none";
-document.getElementById("board").textContent = "กลับไปรายการ";
-render();
+setMode(location.hash === "#apk" ? "apk" : "board");
 
 (() => {
   const cfg = window.FIREBASE_CONFIG;
