@@ -72,6 +72,28 @@ body.clean .vsw button.on{background:var(--ink)}
 .seg .on.b-pass{background:var(--green);color:#fff;box-shadow:0 3px 0 #1e9a58}
 .seg .on.b-fail{background:var(--pink);color:#fff;box-shadow:0 3px 0 #d93f73}
 .seg .on.b-other{background:var(--yellow);color:var(--ink);box-shadow:0 3px 0 #d98200}
+.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;background:var(--card);border-radius:18px;box-shadow:0 4px 0 var(--line)}
+.links .lh{font-weight:800;font-size:13px;color:var(--mut);margin-right:2px}
+.lk{display:inline-flex;align-items:center;gap:4px;background:var(--soft,#eef3ff);border-radius:999px;padding:3px 4px 3px 12px;max-width:100%}
+.lk a{color:var(--blue);font-weight:700;font-size:13px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+.lk a:hover{text-decoration:underline}
+.lk a b{color:var(--ink);margin-right:4px}
+.lk button{border:0;background:none;cursor:pointer;font:inherit;font-size:12px;font-weight:800;color:var(--mut);border-radius:999px;padding:4px 8px}
+.lk button:hover{background:var(--card);color:var(--ink)}
+.lkadd{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.lkin{border:2px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;background:var(--field,#fff);color:var(--ink);outline:none;min-width:0}
+.lkin:focus{border-color:var(--blue)}
+.lkin.l{width:90px}.lkin.u{width:240px}
+.lkadd button{border:0;border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit;font-weight:800;font-size:13px;background:var(--blue);color:var(--onBlue,#fff)}
+.links .none{font-size:13px;color:var(--mut)}
+body.clean .links{border:1px solid var(--line);border-radius:10px;box-shadow:none}
+body.clean .lkin{border:1px solid var(--line);border-radius:8px}
+body.clean .lkadd button{border-radius:8px;background:var(--ink);font-weight:500}
+body.clean.themed .lkadd button{background:var(--blue)}
+body.toon .links{border:3px solid var(--outline);box-shadow:4px 4px 0 var(--outline)}
+body.toon .lkin{border:2.5px solid var(--outline)}
+body.toon .lkadd button{border:2.5px solid var(--outline)}
+@media(max-width:640px){.lkadd{margin-left:0;width:100%}.lkin.u{flex:1}}
 .addrow{display:flex;gap:8px;padding:12px 16px;border-top:2px dashed var(--line)}
 .addin{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;background:#fff;outline:none}
 .addin:focus{border-color:var(--blue)}
@@ -358,6 +380,7 @@ window.FIREBASE_CONFIG = {
  <div class="tabs" id="tabs"></div>
  <div class="stats" id="stats"></div>
  <div class="bar"><div id="bar"></div></div>
+ <div class="links" id="links"></div>
  <div class="bottom">
   <div class="filters" id="filters"></div>
   <div class="acts">
@@ -622,7 +645,7 @@ function setLive(on, msg){
   const el = document.getElementById("live");
   el.className = "live" + (on ? " on" : ""); el.textContent = msg;
 }
-function isEditingNote(){ const a = document.activeElement; return a && a.classList && (a.classList.contains("note") || (a.classList.contains("addin") && a.value)); }
+function isEditingNote(){ const a = document.activeElement; return a && a.classList && (a.classList.contains("note") || (a.classList.contains("lkin") && a.value) || (a.classList.contains("addin") && a.value)); }
 
 function rowHtml(it){
   const st = state[it.id] || {};
@@ -658,6 +681,7 @@ function render(){
     ["อื่นๆ", c.other, "other"], ["ยังไม่ตรวจ", c.total - c.done, ""]
   ].map(([l, n, k]) => `<div class="stat ${k}"><b>${n}</b><span>${l}</span></div>`).join("");
 
+  renderLinks();
   document.getElementById("filters").innerHTML = FILTERS.map(([k, l]) =>
     `<button class="chip-f ${filter===k?"on":""}" data-f="${k}">${l}</button>`).join("") +
     `<span class="vsw">${[["grid","Grid"],["list","List"]].map(([k, l]) =>
@@ -808,7 +832,7 @@ document.getElementById("list").addEventListener("change", e => {
   writeItem(id, {s: statusOf(id), t: inp.value, at: Date.now()});
 });
 document.addEventListener("focusout", e => {
-  if (pending && e.target.classList && (e.target.classList.contains("note") || e.target.classList.contains("addin"))) setTimeout(render, 0);
+  if (pending && e.target.classList && (e.target.classList.contains("note") || e.target.classList.contains("addin") || e.target.classList.contains("lkin"))) setTimeout(render, 0);
 });
 document.getElementById("reset").addEventListener("click", () => {
   if (!confirm("ล้างผลการตรวจของเวอร์ชันนี้ทั้งหมด (จะถูกลบสำหรับทุกคนที่เปิดหน้านี้)?")) return;
@@ -833,6 +857,7 @@ document.getElementById("board").addEventListener("click", () => {
   document.getElementById("stats").style.display = hide;
   document.getElementById("bar").parentElement.style.display = hide;
   document.getElementById("filters").style.display = hide;
+  document.getElementById("links").style.display = hide;
   document.getElementById("board").textContent = boardMode ? "กลับไปรายการ" : "สรุปผล";
   render();
 });
@@ -850,6 +875,7 @@ document.getElementById("mgo").addEventListener("click", async () => {
   const lines = [];
   picks.forEach(v => {
     lines.push((v.app || "Super rOS") + " " + v.ver);
+    linksOf(v.code).forEach(x => lines.push(x.l + ": " + x.u));
     flat(v).forEach(it => {
       const s = statusOf(it.id);
       const icon = s === "pass" ? "✅" : s === "fail" ? "❌" : s === "other" ? "❓" : "⬜";
@@ -956,12 +982,59 @@ try { applyTheme(localStorage.getItem(THEME_KEY) || "cute"); } catch(e) {}
   tapper(document.getElementById("live"), switchTheme);
   tapper(document.getElementById("logo"), playWarp);
 }
+let links = {};
+const LINKS_KEY = "superros-qa-links-v1";
+try { links = JSON.parse(localStorage.getItem(LINKS_KEY) || "{}"); } catch(e) { links = {}; }
+function linksOf(code){
+  const d = links[code];
+  return (d && Array.isArray(d.list) ? d.list : []).filter(x => x && typeof x.u === "string" && /^https?:\/\//i.test(x.u)).map(x => ({l: String(x.l || "ลิงก์"), u: x.u}));
+}
+function renderLinks(){
+  const v = DATA[cur]; if (!v) return;
+  const el = document.getElementById("links");
+  const ls = linksOf(v.code);
+  el.innerHTML = `<span class="lh">ลิงก์</span>` +
+    (ls.length ? ls.map((x, i) => `<span class="lk"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" title="${esc(x.u)}"><b>${esc(x.l)}</b>${esc(x.u.replace(/^https?:\/\//i, ""))}</a><button type="button" data-lcopy="${i}">คัดลอก</button><button type="button" data-ldel="${i}" aria-label="ลบลิงก์">×</button></span>`).join("") : `<span class="none">ยังไม่มีลิงก์ของเวอร์ชันนี้</span>`) +
+    `<form class="lkadd"><input class="lkin l" id="lkL" maxlength="20" placeholder="APK" aria-label="ชื่อลิงก์"><input class="lkin u" id="lkU" maxlength="500" inputmode="url" placeholder="https://..." aria-label="URL"><button type="submit">+ เพิ่มลิงก์</button></form>`;
+}
+async function saveLinks(code, list){
+  const obj = {list, at: Date.now()};
+  if (db) await db.doc("links/" + code).set(obj);
+  links[code] = obj;
+  try { localStorage.setItem(LINKS_KEY, JSON.stringify(links)); } catch(e) {}
+  renderLinks();
+}
+document.getElementById("links").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = DATA[cur], L = document.getElementById("lkL"), U = document.getElementById("lkU");
+  let u = U.value.trim(); const l = L.value.trim() || "APK";
+  if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+  if (!u || !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(u)) { toast("ใส่ URL ให้ถูกต้อง", true); U.focus(); return; }
+  try { await saveLinks(v.code, linksOf(v.code).concat({l, u})); toast("เพิ่มลิงก์แล้ว"); }
+  catch(err) { toast("บันทึกลิงก์ไม่สำเร็จ", true); }
+});
+document.getElementById("links").addEventListener("click", async e => {
+  const v = DATA[cur], ls = linksOf(v.code);
+  const c = e.target.closest("[data-lcopy]");
+  if (c) {
+    try { await navigator.clipboard.writeText(ls[+c.dataset.lcopy].u); toast("คัดลอกลิงก์แล้ว"); } catch(err) { toast("คัดลอกไม่สำเร็จ", true); }
+    return;
+  }
+  const d = e.target.closest("[data-ldel]");
+  if (d) {
+    const x = ls[+d.dataset.ldel]; if (!x) return;
+    if (!confirm("ลบลิงก์ " + x.l + " ?")) return;
+    try { await saveLinks(v.code, ls.filter((_, i) => i !== +d.dataset.ldel)); toast("ลบลิงก์แล้ว"); }
+    catch(err) { toast("ลบไม่สำเร็จ", true); }
+  }
+});
 rebuildData();
 loadLocal();
 document.getElementById("tabs").style.display = "none";
 document.getElementById("stats").style.display = "none";
 document.getElementById("bar").parentElement.style.display = "none";
 document.getElementById("filters").style.display = "none";
+document.getElementById("links").style.display = "none";
 document.getElementById("board").textContent = "กลับไปรายการ";
 render();
 
@@ -980,6 +1053,13 @@ render();
     setLive(false, "เชื่อมฐานข้อมูลไม่ได้: " + (e && e.message || e));
     db = null; return;
   }
+  db.collection("links").onSnapshot(snap => {
+    const next = {};
+    snap.docs.forEach(d => { next[d.id] = d.data(); });
+    links = next;
+    try { localStorage.setItem(LINKS_KEY, JSON.stringify(links)); } catch(e) {}
+    render();
+  }, (err) => toast("โหลดลิงก์ไม่ได้: " + (err && err.message || err), true));
   db.collection("versions").onSnapshot(snap => {
     const next = {};
     snap.docs.forEach(d => { next[d.id] = d.data(); });

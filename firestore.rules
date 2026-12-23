@@ -28,5 +28,12 @@ service cloud.firestore {
         && request.resource.data.sections.size() <= 60;
       allow delete: if true;
     }
+    match /links/{id} {
+      allow read: if true;
+      allow create, update: if id.matches('[0-9a-z]{1,30}')
+        && request.resource.data.keys().hasOnly(['list','at'])
+        && request.resource.data.list is list && request.resource.data.list.size() <= 20;
+      allow delete: if true;
+    }
   }
 }
