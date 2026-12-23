@@ -20,7 +20,42 @@ body{margin:0;font-family:"Nunito","Sarabun","Noto Sans Thai",system-ui,sans-ser
 .live{border:0;color:inherit;font-family:inherit;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;font-size:13px;font-weight:800;background:rgba(255,255,255,.22);padding:6px 14px;border-radius:999px;display:flex;align-items:center;gap:8px}
 .live::before{content:"";width:9px;height:9px;border-radius:50%;background:#c9d2e6}
 .live.on::before{background:#7dffb0;box-shadow:0 0 0 3px rgba(125,255,176,.4)}
-.tabs{display:flex;gap:8px;margin-top:16px;overflow-x:auto;padding:2px}
+.vbar{display:flex;align-items:stretch;gap:8px;margin-top:16px}
+.vscroll{position:relative;flex:1;min-width:0}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;scroll-snap-type:x proximity;scrollbar-width:none;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none}
+.vscroll::before,.vscroll::after{content:"";position:absolute;top:0;bottom:6px;width:36px;pointer-events:none;z-index:2;opacity:0;transition:opacity .2s}
+.vscroll::before{left:0;background:linear-gradient(90deg,var(--fade,#d9eeff),transparent)}
+.vscroll::after{right:0;background:linear-gradient(270deg,var(--fade,#d9eeff),transparent)}
+.vscroll.l::before,.vscroll.r::after{opacity:1}
+.vnav{flex:none;width:40px;border:0;border-radius:14px;background:var(--card,#fff);color:var(--blue);font:inherit;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--line);margin-bottom:10px}
+.vnav:disabled{opacity:.35;cursor:default}
+.vadd{flex:none;border:2px dashed var(--pink);border-radius:18px;background:rgba(255,255,255,.6);color:var(--pink);font:inherit;font-weight:800;font-size:14px;padding:0 16px;cursor:pointer;margin-bottom:10px;white-space:nowrap}
+.vadd:hover{background:var(--card,#fff)}
+.tgrp{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--mut);padding:4px 0;border-left:2px solid var(--line);padding-left:4px}
+.tab{scroll-snap-align:center;flex:none;min-width:128px;flex-direction:column;align-items:stretch !important;gap:4px !important;text-align:left;padding:10px 14px !important;border-radius:18px !important;position:relative}
+.tab .t1{font-size:11px;font-weight:800;opacity:.7;line-height:1.2}
+.tab .t2{display:flex;align-items:baseline;gap:6px;line-height:1.1}
+.tab .t2 b{font-size:22px;font-weight:900}
+.tab .t2 small{font-size:12px;font-weight:800;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.tab .tp{display:block;height:5px;border-radius:999px;background:rgba(127,140,170,.22);overflow:hidden;margin-top:2px}
+.tab .tp i{display:block;height:100%;background:var(--green);border-radius:999px}
+.tab.on .tp{background:rgba(255,255,255,.3)}
+.tab.on .tp i{background:currentColor}
+.tab .tf{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;opacity:.85}
+.tab .ok{color:var(--green)}
+.tab.on .ok{color:inherit}
+.tab .x{position:absolute;top:6px;right:8px}
+@media(max-width:640px){.vnav{display:none}.vadd{padding:0 12px;font-size:13px}.vadd span{display:none}.tab{min-width:112px}}
+body.clean .vnav,body.clean .vadd{border-radius:10px;box-shadow:none;border:1px solid var(--line)}
+body.clean .vadd{border-style:dashed;color:var(--ink);background:#fff}
+body.clean .tab{border-radius:10px !important}
+body.themed .vnav{background:var(--card);color:var(--blue);box-shadow:0 4px 0 var(--line)}
+body.themed .vadd{border-color:var(--pink);color:var(--pink);background:var(--card)}
+body.themed .vscroll{--fade:var(--bg)}
+body.toon .vnav,body.toon .vadd{border:3px solid var(--outline);box-shadow:4px 4px 0 var(--outline)}
+body.toon .vadd{border-style:dashed}
+body.clean{--fade:#f9fafb}
 .tab{border:2px solid #fff;background:rgba(255,255,255,.9);border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:800;color:var(--blue);white-space:nowrap;display:flex;gap:8px;align-items:center;box-shadow:0 4px 0 #dfe7fb}
 .tab em{font-style:normal;font-size:12px;color:var(--mut);background:#eef3ff;border-radius:999px;padding:1px 8px}
 .tab.on{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 4px 0 #d93f73}
@@ -387,7 +422,12 @@ window.FIREBASE_CONFIG = {
    <button type="button" class="live" id="live">กำลังเชื่อมต่อ...</button>
   </div>
  </div>
- <div class="tabs" id="tabs"></div>
+ <div class="vbar" id="vbar">
+  <button type="button" class="vnav" id="vprev" aria-label="เลื่อนไปทางซ้าย">‹</button>
+  <div class="vscroll" id="vscroll"><div class="tabs" id="tabs" role="tablist" aria-label="เลือกเวอร์ชัน"></div></div>
+  <button type="button" class="vnav" id="vnext" aria-label="เลื่อนไปทางขวา">›</button>
+  <button type="button" class="vadd" id="addVer">+<span> เพิ่มเวอร์ชัน</span></button>
+ </div>
  <div class="stats" id="stats"></div>
  <div class="bar"><div id="bar"></div></div>
  <div class="links" id="links"></div>
@@ -552,10 +592,58 @@ const BASE = [
  ]}
 ];
 const vname = v => (v.app ? v.app + " " : "") + v.ver;
+function vparts(v){
+  const app = v.app || "Super rOS";
+  const m = v.ver.match(/^v?(\d+(?:\.\d+)+)\s*\(\s*(\d+)\s*\)\s*[-–]?\s*(.*)$/);
+  return m ? {app, base: "v" + m[1], build: m[2], tag: m[3].trim()} : {app, base: app, build: v.ver, tag: ""};
+}
+function tabOrder(){
+  const apps = [];
+  DATA.forEach(v => { const a = v.app || "Super rOS"; if (!apps.includes(a)) apps.push(a); });
+  apps.sort((a, b) => (a === "Super rOS" ? -1 : b === "Super rOS" ? 1 : 0));
+  return DATA.map((v, i) => i).sort((i, j) => {
+    const a = vparts(DATA[i]), b = vparts(DATA[j]);
+    if (a.app !== b.app) return apps.indexOf(a.app) - apps.indexOf(b.app);
+    const na = +a.build, nb = +b.build;
+    if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+    return i - j;
+  });
+}
+let tabsCur = -1;
+function syncTabs(){
+  const t = document.getElementById("tabs"), w = document.getElementById("vscroll");
+  const upd = () => {
+    const l = t.scrollLeft > 4, r = t.scrollLeft + t.clientWidth < t.scrollWidth - 4;
+    w.classList.toggle("l", l); w.classList.toggle("r", r);
+    document.getElementById("vprev").disabled = !l;
+    document.getElementById("vnext").disabled = !r;
+  };
+  if (tabsCur !== cur && t.offsetParent) {
+    tabsCur = cur;
+    const on = t.querySelector(".tab.on");
+    if (on) t.scrollTo({left: Math.max(0, on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2), behavior: "instant"});
+  }
+  upd();
+  if (!t._bound) {
+    t._bound = true;
+    t.addEventListener("scroll", upd, {passive: true});
+    addEventListener("resize", upd);
+    document.getElementById("vprev").addEventListener("click", () => t.scrollBy({left: -t.clientWidth * .7}));
+    document.getElementById("vnext").addEventListener("click", () => t.scrollBy({left: t.clientWidth * .7}));
+    t.addEventListener("keydown", e => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const bs = [...t.querySelectorAll(".tab")], k = bs.indexOf(document.activeElement); if (k < 0) return;
+      e.preventDefault();
+      const nb = bs[Math.max(0, Math.min(bs.length - 1, k + (e.key === "ArrowRight" ? 1 : -1)))];
+      nb.focus(); nb.click();
+    });
+  }
+}
 let userVersions = {};
 const UV_KEY = "superros-qa-versions-v1";
 try { userVersions = JSON.parse(localStorage.getItem(UV_KEY) || "{}"); } catch(e) { userVersions = {}; }
 let DATA = BASE.slice();
+let userPicked = false;
 function rebuildData(){
   const keep = DATA[cur] && DATA[cur].code;
   const extra = Object.entries(userVersions)
@@ -567,6 +655,7 @@ function rebuildData(){
   DATA = BASE.concat(extra);
   const i = DATA.findIndex(v => v.code === keep);
   cur = i >= 0 ? i : Math.min(cur, DATA.length - 1);
+  if (!userPicked) { const o = tabOrder().filter(k => !DATA[k].app); if (o.length) cur = o[o.length - 1]; }
 }
 function vlabel(v){
   const m = v.ver.match(/\((\d+)\)/);
@@ -678,11 +767,20 @@ function render(){
   pending = false;
   const v = DATA[cur];
 
-  document.getElementById("tabs").innerHTML = DATA.map((x, i) => {
-    const c = counts(x);
+  let lastApp = null;
+  document.getElementById("tabs").innerHTML = tabOrder().map(i => {
+    const x = DATA[i], c = counts(x), p = vparts(x);
+    const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+    const grp = p.app !== lastApp ? `<span class="tgrp">${esc(p.app)}</span>` : "";
+    lastApp = p.app;
     const x_ = x.user && i === cur ? `<i class="x" data-delv="${esc(x.code)}" title="ลบเวอร์ชันนี้" aria-label="ลบเวอร์ชันนี้">×</i>` : "";
-    return `<button class="tab ${i===cur?"on":""}" data-i="${i}">${esc(vname(x))} <em>${c.done}/${c.total}</em>${x_}</button>`;
-  }).join("") + `<button class="tab add" id="addVer" type="button">+ เพิ่มเวอร์ชัน</button>`;
+    return grp + `<button class="tab ${i===cur?"on":""}" data-i="${i}" role="tab" aria-selected="${i===cur}" title="${esc(vname(x))}">
+      <span class="t1">${esc(p.base)}</span>
+      <span class="t2"><b>${esc(p.build)}</b>${p.tag ? `<small>${esc(p.tag)}</small>` : ""}</span>
+      <span class="tp"><i style="width:${pct}%"></i></span>
+      <span class="tf"><span>${c.done}/${c.total}</span>${c.total && c.done === c.total ? `<span class="ok">✓ ครบ</span>` : `<span>${pct}%</span>`}</span>${x_}</button>`;
+  }).join("");
+  syncTabs();
 
   const c = counts(v);
   const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
@@ -741,7 +839,6 @@ async function writeItem(id, obj){
 }
 
 document.getElementById("tabs").addEventListener("click", async e => {
-  if (e.target.closest("#addVer")) { openAddVer(); return; }
   const dx = e.target.closest("[data-delv]");
   if (dx) {
     const code = dx.dataset.delv, u = userVersions[code]; if (!u) return;
@@ -754,7 +851,8 @@ document.getElementById("tabs").addEventListener("click", async e => {
     return;
   }
   const b = e.target.closest(".tab[data-i]"); if (!b) return;
-  cur = +b.dataset.i; render();
+  cur = +b.dataset.i; userPicked = true; render();
+  const f = document.querySelector(`.tab[data-i="${cur}"]`); if (f) f.focus();
 });
 function saveUV(){ try { localStorage.setItem(UV_KEY, JSON.stringify(userVersions)); } catch(e) {} }
 const addv = document.getElementById("addv"), avName = document.getElementById("avName"), avText = document.getElementById("avText"), avPrev = document.getElementById("avPrev");
@@ -773,6 +871,7 @@ function drawPreview(){
   avPrev.innerHTML = (name ? `<span class="muted">${esc(name)} · ${sections.length} หมวด · ${n} รายการ</span>` : `<span class="muted">ใส่ชื่อเวอร์ชัน · ${sections.length} หมวด · ${n} รายการ</span>`) +
     sections.map(s => `<b>${esc(s.name)}</b>` + s.items.map(t => `<div>${esc(t)}</div>`).join("")).join("");
 }
+document.getElementById("addVer").addEventListener("click", () => openAddVer());
 function openAddVer(){ addv.classList.add("show"); drawPreview(); setTimeout(() => avName.focus(), 50); }
 function closeAddVer(){ addv.classList.remove("show"); }
 avName.addEventListener("input", drawPreview);
@@ -791,7 +890,7 @@ document.getElementById("addvForm").addEventListener("submit", async e => {
   try {
     if (db) await db.doc("versions/" + code).set(obj);
     userVersions[code] = obj; saveUV(); rebuildData();
-    cur = DATA.findIndex(v => v.code === code);
+    cur = DATA.findIndex(v => v.code === code); userPicked = true;
     avName.value = ""; avText.value = ""; closeAddVer();
     setMode("list");
     toast("เพิ่มเวอร์ชันแล้ว");
@@ -866,7 +965,7 @@ let mode = "board";
 function setMode(m){
   mode = m; boardMode = m === "board";
   const hide = m === "list" ? "" : "none";
-  ["tabs", "stats", "filters", "links"].forEach(id => document.getElementById(id).style.display = hide);
+  ["vbar", "stats", "filters", "links"].forEach(id => document.getElementById(id).style.display = hide);
   document.getElementById("bar").parentElement.style.display = hide;
   document.getElementById("board").textContent = m === "board" ? "กลับไปรายการ" : "สรุปผล";
   document.getElementById("apkBtn").textContent = m === "apk" ? "กลับไปรายการ" : "รวม APK";
@@ -899,7 +998,7 @@ document.getElementById("list").addEventListener("submit", async e => {
 });
 document.getElementById("list").addEventListener("click", async e => {
   const g = e.target.closest("[data-goto]");
-  if (g) { cur = +g.dataset.goto; setMode("list"); return; }
+  if (g) { cur = +g.dataset.goto; userPicked = true; setMode("list"); return; }
   const c = e.target.closest("[data-acopy]"), d = e.target.closest("[data-adel]");
   if (!c && !d) return;
   const [code, j] = (c || d).dataset[c ? "acopy" : "adel"].split("|"), x = linksOf(code)[+j]; if (!x) return;
