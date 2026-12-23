@@ -139,40 +139,61 @@ body.toon .lkadd button{border:2.5px solid var(--outline)}
 .apkact .lkadd{margin-left:0}
 .card.nolink h2{opacity:.75}
 body.clean .apkhead h2,body.toon .apkhead h2{font-family:inherit;text-transform:none}
-.neko{position:fixed;left:0;top:0;width:70px;height:84px;z-index:40;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
-.neko .nflip{width:100%;height:100%}
-.neko svg{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 5px 5px rgba(60,30,10,.22))}
-.neko .tail,.neko .ft,.neko .hd,.neko .bod,.neko .eyes,.neko .toy{transform-box:fill-box}
+.neko{position:fixed;left:0;top:0;width:96px;height:84px;z-index:40;cursor:pointer;will-change:transform;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+.neko .nflip{width:100%;height:100%;position:relative}
+.neko .ndefs{position:absolute;width:0;height:0;overflow:hidden}
+.neko .vw{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:none;filter:drop-shadow(0 5px 5px rgba(60,30,10,.22))}
+.neko.v-f .vf,.neko.v-s .vs,.neko.v-b .vb{display:block}
+.neko .tail,.neko .ft,.neko .hd,.neko .hs,.neko .bod,.neko .eyes,.neko .toy,.neko .sb,.neko .lg{transform-box:fill-box}
 .neko .toy{transform-origin:50% 100%}
 .neko .tail{transform-origin:0% 100%;animation:nekotail 1.1s ease-in-out infinite alternate}
+.neko .vb .tail{transform-origin:50% 100%}
+.neko .vs .tail{transform-origin:100% 100%}
 .neko .bod{transform-origin:50% 100%;animation:nekobreath 2.6s ease-in-out infinite}
 .neko .hd{transform-origin:50% 90%}
+.neko .hs{transform-origin:20% 80%;transition:transform .5s}
+.neko .sb{transition:transform .5s}
+.neko .lg{transform-origin:50% 8%;transition:transform .4s}
 .neko .eyes{transform-origin:50% 50%;animation:nekoblink 4.2s infinite}
 .neko .ft{transform-origin:50% 100%}
 .neko.walk .toy{animation:nekowaddle .34s ease-in-out infinite alternate}
 .neko.walk .fl{animation:nekolift .34s ease-in-out infinite alternate}
 .neko.walk .fr{animation:nekolift .34s ease-in-out infinite alternate-reverse}
+.neko.walk .vs .lg{animation:nekostep .38s ease-in-out infinite alternate}
+.neko.walk .vs .bf,.neko.walk .vs .fn{animation-direction:alternate-reverse}
+.neko.walk .vs .sb{animation:nekobob .19s ease-in-out infinite alternate}
+.neko.walk .vs .hs{animation:nekonod .38s ease-in-out infinite alternate}
 .neko.run .toy,.neko.run .fl,.neko.run .fr{animation-duration:.14s}
+.neko.run .vs .lg{animation:nekostep .16s ease-in-out infinite alternate}
+.neko.run .vs .bf,.neko.run .vs .fn{animation-direction:alternate-reverse}
+.neko.run .vs .sb{animation:nekobob .08s ease-in-out infinite alternate}
 .neko.run .tail{animation-duration:.25s}
 .neko.sit .hd{animation:nekotilt 2.8s ease-in-out infinite alternate}
 .neko .shut{display:none}
 .neko.sleep .eyes{display:none}
 .neko.sleep .shut{display:inline}
 .neko.sleep .hd{transform:rotate(9deg) translateY(3px)}
+.neko.sleep .vs .lg{transform:scaleY(.3)}
+.neko.sleep .vs .sb{transform:translateY(9px)}
+.neko.sleep .vs .hs{transform:translate(-3px,13px) rotate(10deg)}
 .neko.sleep .bod{animation-duration:4.5s}
 .neko.sleep .tail{animation-duration:5s}
-.neko .zz{position:absolute;right:-4px;top:-10px;font:800 15px/1 "Mali",system-ui,sans-serif;color:#7c6ba8;opacity:0}
+.neko .zz{position:absolute;right:-4px;top:-6px;font:800 15px/1 "Mali",system-ui,sans-serif;color:#7c6ba8;opacity:0}
+.neko.fl .zz{right:auto;left:-4px}
 .neko.sleep .zz{animation:nekoz 2.2s ease-in-out infinite}
 .neko .say{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:4px;background:#fff;color:#5a3825;border:2px solid #5a3825;border-radius:12px;padding:3px 9px;font:800 13px/1.3 "Mali","Nunito",system-ui,sans-serif;white-space:nowrap;animation:nekosay 1.6s ease-out forwards;pointer-events:none}
 @keyframes nekowaddle{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-3px)}}
 @keyframes nekolift{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes nekostep{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@keyframes nekobob{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
+@keyframes nekonod{from{transform:rotate(-2deg)}to{transform:rotate(3deg) translateY(1px)}}
 @keyframes nekotail{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
 @keyframes nekobreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,1.035)}}
 @keyframes nekoblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
 @keyframes nekotilt{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes nekoz{0%{opacity:0;transform:translate(0,4px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-16px) scale(1.15)}}
 @keyframes nekosay{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
-@media(prefers-reduced-motion:reduce){.neko .toy,.neko .ft,.neko .bod,.neko .tail,.neko .eyes,.neko .hd,.neko .zz{animation:none !important}}
+@media(prefers-reduced-motion:reduce){.neko .toy,.neko .ft,.neko .bod,.neko .tail,.neko .eyes,.neko .hd,.neko .hs,.neko .sb,.neko .lg,.neko .zz{animation:none !important}}
 .addrow{display:flex;gap:8px;padding:12px 16px;border-top:2px dashed var(--line)}
 .addin{flex:1;min-width:0;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;background:#fff;outline:none}
 .addin:focus{border-color:var(--blue)}
@@ -1211,7 +1232,7 @@ document.getElementById("links").addEventListener("click", async e => {
     catch(err) { toast("ลบไม่สำเร็จ", true); }
   }
 });
-/* ===== แมวเดินเล่นเมื่อไม่มีการใช้งาน 1 นาที (10 ตัว หลายสี) ===== */
+/* ===== แมวเดินเล่นเมื่อไม่มีการใช้งาน 1 นาที (10 ตัว หลายสี · มีท่าข้าง/หน้า/หลัง) ===== */
 {
   const IDLE_MS = 60000, COUNT = 10;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1227,64 +1248,155 @@ document.getElementById("links").addEventListener("click", async e => {
     {n:"ฟ้า",      c1:"#d3e9ff", c3:"#6fb1ec", col:"#ffcf3d", eye:"#16294a"},
     {n:"ช็อกโกแลต", c1:"#ecd0ae", c3:"#8b5a3c", col:"#2fa36b", eye:"#2b1b12"}
   ];
-  const SVG = k => `<svg viewBox="0 0 100 120" aria-hidden="true">
-    <defs>
+  const BODY_F = "M25 107C20 86 30 68 50 68s30 18 25 39q-25 7-50 0z";
+  const BODY_S = "M30 80c-2-18 12-30 34-30s36 10 36 28-14 26-36 26-32-6-34-24z";
+  const SVG = k => {
+    const u = n => `url(#${n}${k})`, ln = `stroke="#3a2418" stroke-linecap="round"`;
+    const defs = `<svg class="ndefs" aria-hidden="true"><defs>
       <radialGradient id="nb${k}" cx="36%" cy="28%" r="78%"><stop offset="0" style="stop-color:var(--hi)"/><stop offset=".55" style="stop-color:var(--c1)"/><stop offset="1" style="stop-color:var(--lo)"/></radialGradient>
       <radialGradient id="np${k}" cx="36%" cy="28%" r="80%"><stop offset="0" style="stop-color:var(--phi)"/><stop offset=".6" style="stop-color:var(--c3)"/><stop offset="1" style="stop-color:var(--plo)"/></radialGradient>
       <radialGradient id="nc${k}" cx="40%" cy="30%" r="80%"><stop offset="0" style="stop-color:var(--chi)"/><stop offset=".6" style="stop-color:var(--col)"/><stop offset="1" style="stop-color:var(--clo)"/></radialGradient>
       <radialGradient id="ng${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#e3a63a"/><stop offset="1" stop-color="#9c5f17"/></radialGradient>
       <clipPath id="nh${k}"><ellipse cx="50" cy="45" rx="31" ry="26"/></clipPath>
-      <clipPath id="nd${k}"><path d="M25 107C20 86 30 68 50 68s30 18 25 39q-25 7-50 0z"/></clipPath>
-    </defs>
-    <ellipse cx="50" cy="114" rx="27" ry="4.5" fill="rgba(60,30,10,.16)"/>
+      <clipPath id="nd${k}"><path d="${BODY_F}"/></clipPath>
+      <clipPath id="ns${k}"><ellipse cx="94" cy="48" rx="27" ry="23"/></clipPath>
+      <clipPath id="nt${k}"><path d="${BODY_S}"/></clipPath>
+    </defs></svg>`;
+    const shadowF = `<ellipse cx="50" cy="114" rx="27" ry="4.5" fill="rgba(60,30,10,.16)"/>`;
+    const bodyF = (back) => `<g class="bod">
+        <path d="${BODY_F}" fill="${u("nb")}"/>
+        <g clip-path="${u("nd")}">${back
+          ? `<ellipse cx="30" cy="84" rx="12" ry="11" fill="${u("np")}"/><ellipse cx="72" cy="98" rx="10" ry="12" fill="${u("np")}"/>`
+          : `<ellipse cx="25" cy="90" rx="7" ry="9" fill="${u("np")}"/><ellipse cx="76" cy="96" rx="8" ry="10" fill="${u("np")}"/><circle cx="30" cy="106" r="5" fill="${u("np")}"/>`}</g>
+        ${back ? `<path d="M50 72v30" stroke="var(--lo)" stroke-width="1.4" opacity=".3" stroke-linecap="round"/>`
+               : `<ellipse cx="50" cy="92" rx="12" ry="13" fill="#fff" opacity=".22"/><path d="M47 84q3 10 0 20M53 84q-3 10 0 20" stroke="var(--lo)" stroke-width="1.4" fill="none" opacity=".35" stroke-linecap="round"/>`}
+      </g>`;
+    const feetF = `<g class="ft fl"><ellipse cx="39" cy="107" rx="9" ry="6.5" fill="${u("nb")}"/><path d="M36 106v3M42 106v3" stroke="var(--lo)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g>
+      <g class="ft fr"><ellipse cx="61" cy="107" rx="9" ry="6.5" fill="${u("nb")}"/><path d="M58 106v3M64 106v3" stroke="var(--lo)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g>`;
+    const collarF = `<path d="M30 72q20 9 40 0l1 6q-21 10-42 0z" fill="${u("nc")}"/>`;
+    /* หน้าตรง: นั่ง / เดินลง */
+    const front = `<svg class="vw vf" viewBox="0 0 100 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${shadowF}
     <g class="toy">
-      <g class="tail"><path d="M70 103c14 1 20-8 18-20-1-6 3-10 7-7" fill="none" stroke="url(#nb${k})" stroke-width="11" stroke-linecap="round"/><path d="M89 82c0-4 2-7 6-6" fill="none" stroke="url(#np${k})" stroke-width="11" stroke-linecap="round"/></g>
-      <g class="bod">
-        <path d="M25 107C20 86 30 68 50 68s30 18 25 39q-25 7-50 0z" fill="url(#nb${k})"/>
-        <g clip-path="url(#nd${k})"><ellipse cx="25" cy="90" rx="7" ry="9" fill="url(#np${k})"/><ellipse cx="76" cy="96" rx="8" ry="10" fill="url(#np${k})"/><circle cx="30" cy="106" r="5" fill="url(#np${k})"/></g>
-        <ellipse cx="50" cy="92" rx="12" ry="13" fill="#fff" opacity=".22"/>
-        <path d="M47 84q3 10 0 20M53 84q-3 10 0 20" stroke="var(--lo)" stroke-width="1.4" fill="none" opacity=".35" stroke-linecap="round"/>
-      </g>
-      <g class="ft fl"><ellipse cx="39" cy="107" rx="9" ry="6.5" fill="url(#nb${k})"/><path d="M36 106v3M42 106v3" stroke="var(--lo)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g>
-      <g class="ft fr"><ellipse cx="61" cy="107" rx="9" ry="6.5" fill="url(#nb${k})"/><path d="M58 106v3M64 106v3" stroke="var(--lo)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g>
-      <g class="hd">
-        <path d="M30 72q20 9 40 0l1 6q-21 10-42 0z" fill="url(#nc${k})"/>
-        <circle cx="50" cy="82" r="5.6" fill="url(#ng${k})"/><circle cx="50" cy="83.2" r="1.6" fill="#6b3d0e"/><path d="M45 81h10" stroke="#9c5f17" stroke-width=".9" opacity=".6"/>
-        <path d="M23 34c-4-15 1-24 7-23 6 1 12 8 15 12z" fill="url(#np${k})"/>
-        <path d="M27 30c-2-10 1-15 4-14 4 1 7 5 9 8z" fill="#ffc2b8"/>
-        <path d="M77 34c4-15-1-24-7-23-6 1-12 8-15 12z" fill="url(#np${k})"/>
-        <path d="M73 30c2-10-1-15-4-14-4 1-7 5-9 8z" fill="#ffc2b8"/>
-        <ellipse cx="50" cy="45" rx="31" ry="26" fill="url(#nb${k})"/>
-        <g clip-path="url(#nh${k})"><path d="M16 34c6-16 24-20 31-14 1 9-4 18-14 22-8 3-15 0-17-8z" fill="url(#np${k})"/><path d="M84 36c-5-14-20-18-27-13 0 8 4 15 12 18 8 3 14 1 15-5z" fill="url(#np${k})"/></g>
+      <g class="tail"><path d="M70 103c14 1 20-8 18-20-1-6 3-10 7-7" fill="none" stroke="${u("nb")}" stroke-width="11" stroke-linecap="round"/><path d="M89 82c0-4 2-7 6-6" fill="none" stroke="${u("np")}" stroke-width="11" stroke-linecap="round"/></g>
+      ${bodyF(false)}${feetF}
+      <g class="hd">${collarF}
+        <circle cx="50" cy="82" r="5.6" fill="${u("ng")}"/><circle cx="50" cy="83.2" r="1.6" fill="#6b3d0e"/><path d="M45 81h10" stroke="#9c5f17" stroke-width=".9" opacity=".6"/>
+        <path d="M23 34c-4-15 1-24 7-23 6 1 12 8 15 12z" fill="${u("np")}"/><path d="M27 30c-2-10 1-15 4-14 4 1 7 5 9 8z" fill="#ffc2b8"/>
+        <path d="M77 34c4-15-1-24-7-23-6 1-12 8-15 12z" fill="${u("np")}"/><path d="M73 30c2-10-1-15-4-14-4 1-7 5-9 8z" fill="#ffc2b8"/>
+        <ellipse cx="50" cy="45" rx="31" ry="26" fill="${u("nb")}"/>
+        <g clip-path="${u("nh")}"><path d="M16 34c6-16 24-20 31-14 1 9-4 18-14 22-8 3-15 0-17-8z" fill="${u("np")}"/><path d="M84 36c-5-14-20-18-27-13 0 8 4 15 12 18 8 3 14 1 15-5z" fill="${u("np")}"/></g>
         <ellipse cx="38" cy="29" rx="10" ry="4.5" fill="#fff" opacity=".4" transform="rotate(-14 38 29)"/>
         <g class="eyes"><ellipse cx="39" cy="46" rx="4.3" ry="5.2" style="fill:var(--eye)"/><ellipse cx="61" cy="46" rx="4.3" ry="5.2" style="fill:var(--eye)"/><circle cx="40.6" cy="44" r="1.6" fill="#fff"/><circle cx="62.6" cy="44" r="1.6" fill="#fff"/></g>
         <path class="shut" d="M35 47q4 3 8 0M57 47q4 3 8 0" style="stroke:var(--eye)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
         <path d="M47 51.5q3-1.2 6 0-1 3-3 3.4-2-.4-3-3.4z" fill="#3a2418"/>
         <path d="M44.5 56.5q2.8 3 5.5 0 2.7 3 5.5 0" stroke="#3a2418" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         <ellipse cx="30" cy="54" rx="4.5" ry="2.6" fill="#ff9fa0" opacity=".45"/><ellipse cx="70" cy="54" rx="4.5" ry="2.6" fill="#ff9fa0" opacity=".45"/>
-        <path d="M29 49 11 45M29 53H9M30 57l-17 4M71 49l18-4M71 53h20M70 57l17 4" stroke="#3a2418" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M29 49 11 45M29 53H9M30 57l-17 4M71 49l18-4M71 53h20M70 57l17 4" ${ln} stroke-width="1.7"/>
       </g>
-    </g>
-  </svg>`;
+    </g></svg>`;
+    /* ด้านหลัง: เดินขึ้น */
+    const back = `<svg class="vw vb" viewBox="0 0 100 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${shadowF}
+    <g class="toy">
+      ${bodyF(true)}${feetF}
+      <g class="hd">${collarF}
+        <path d="M23 34c-4-15 1-24 7-23 6 1 12 8 15 12z" fill="${u("np")}"/>
+        <path d="M77 34c4-15-1-24-7-23-6 1-12 8-15 12z" fill="${u("np")}"/>
+        <path d="M29 49 13 47M71 49l16-2" ${ln} stroke-width="1.6"/>
+        <ellipse cx="50" cy="45" rx="31" ry="26" fill="${u("nb")}"/>
+        <g clip-path="${u("nh")}"><ellipse cx="50" cy="26" rx="26" ry="14" fill="${u("np")}"/><ellipse cx="22" cy="52" rx="9" ry="12" fill="${u("np")}"/></g>
+        <ellipse cx="40" cy="27" rx="11" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-12 40 27)"/>
+      </g>
+      <g class="tail"><path d="M50 106c-3-14 9-22 6-34-1-6 3-10 7-8" fill="none" stroke="${u("nb")}" stroke-width="10" stroke-linecap="round"/><path d="M57 70c0-5 3-8 7-6" fill="none" stroke="${u("np")}" stroke-width="10" stroke-linecap="round"/></g>
+    </g></svg>`;
+    /* ด้านข้าง (หันขวา): เดินซ้าย/ขวา, นอนหมอบ */
+    const leg = (cls, x, far) => `<g class="lg ${cls}"><rect x="${x}" y="80" width="13" height="27" rx="6.5" ${far ? `style="fill:var(--lo)"` : `fill="${u("nb")}"`}/>${far ? "" : `<path d="M${x + 4} 104v2.5M${x + 9} 104v2.5" stroke="var(--lo)" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>`}</g>`;
+    const side = `<svg class="vw vs" viewBox="0 0 132 112" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <ellipse cx="66" cy="107" rx="42" ry="4.5" fill="rgba(60,30,10,.16)"/>
+      ${leg("bf", 34, 1)}${leg("ff", 80, 1)}
+      <g class="sb">
+        <g class="tail"><path d="M33 74c-13-3-19-13-16-26 1-6 6-9 10-6" fill="none" stroke="${u("nb")}" stroke-width="10" stroke-linecap="round"/><path d="M18 49c-1-5 3-9 8-7" fill="none" stroke="${u("np")}" stroke-width="10" stroke-linecap="round"/></g>
+        <g class="bod">
+          <path d="${BODY_S}" fill="${u("nb")}"/>
+          <g clip-path="${u("nt")}"><ellipse cx="44" cy="60" rx="15" ry="11" fill="${u("np")}"/><ellipse cx="70" cy="56" rx="8" ry="6" fill="${u("np")}"/><ellipse cx="34" cy="92" rx="8" ry="9" fill="${u("np")}"/></g>
+          <ellipse cx="58" cy="57" rx="16" ry="4" fill="#fff" opacity=".35"/>
+          <ellipse cx="68" cy="94" rx="18" ry="6" fill="#fff" opacity=".18"/>
+        </g>
+      </g>
+      ${leg("bn", 40, 0)}${leg("fn", 85, 0)}
+      <g class="hs">
+        <path d="M78 58q7 14 3 30" stroke="${u("nc")}" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="83" cy="88" r="4.6" fill="${u("ng")}"/><circle cx="83" cy="89.3" r="1.3" fill="#6b3d0e"/>
+        <path d="M74 36c-3-14 2-22 8-21 5 1 10 7 12 11z" fill="${u("np")}"/>
+        <path d="M96 29c0-15 7-23 12-20 5 2 6 10 4 17z" fill="${u("np")}"/>
+        <path d="M100 27c0-9 4-13 7-12 3 2 3 7 2 11z" fill="#ffc2b8"/>
+        <ellipse cx="94" cy="48" rx="27" ry="23" fill="${u("nb")}"/>
+        <g clip-path="${u("ns")}"><ellipse cx="76" cy="36" rx="15" ry="14" fill="${u("np")}"/></g>
+        <ellipse cx="88" cy="31" rx="10" ry="4" fill="#fff" opacity=".4" transform="rotate(-8 88 31)"/>
+        <ellipse cx="114" cy="56" rx="9.5" ry="7" fill="${u("nb")}"/>
+        <ellipse cx="113" cy="54" rx="5" ry="2.5" fill="#fff" opacity=".3"/>
+        <ellipse cx="122" cy="51.5" rx="2.6" ry="2" fill="#3a2418"/>
+        <path d="M121.5 56.5q-2 3-5.5 2" ${ln} stroke-width="1.6" fill="none"/>
+        <g class="eyes"><ellipse cx="105" cy="45" rx="3.9" ry="5" style="fill:var(--eye)"/><circle cx="106.4" cy="43.2" r="1.4" fill="#fff"/></g>
+        <path class="shut" d="M101 46q4 3 8 0" style="stroke:var(--eye)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="102" cy="56" rx="4.5" ry="2.6" fill="#ff9fa0" opacity=".45"/>
+        <path d="M113 55l16-3M113 58.5l16 2" ${ln} stroke-width="1.6"/>
+      </g></svg>`;
+    return defs + side + front + back;
+  };
   const SAYS = ["เมี้ยว~", "เหมียว!", "ตรวจเสร็จยัง?", "ขอขนมหน่อย", "พักก่อนนะ", "งือ~", "เล่นด้วยกันไหม", "หิวแล้ว", "ง่วงจัง", "บั๊กอยู่ตรงนี้!"];
   let cats = [], raf = 0, last = 0, idleT = 0, spawnTs = [];
   const W = () => innerWidth, H = () => innerHeight;
-  const pick = c => { c.tx = 10 + Math.random() * (W() - c.w - 20); c.ty = H() * .3 + Math.random() * (H() * .7 - c.h - 10); };
-  const setState = (c, st) => { c.state = st; c.el.className = "neko " + st; };
-  const place = c => { c.el.style.transform = `translate(${c.x}px,${c.y}px)`; c.flip.style.transform = `scaleX(${c.face})`; };
+  const TOP = () => Math.min(90, H() * .12);
+  const pick = c => {
+    /* บางครั้งเดินขึ้น/ลงเป็นหลัก บางครั้งเดินข้าง บางครั้งเดินเฉียง */
+    const r = Math.random(), minY = TOP(), maxY = H() - c.h - 6, minX = 6, maxX = W() - c.w - 6;
+    const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    if (r < .3) { c.tx = cl(c.x + (Math.random() - .5) * 80, minX, maxX); c.ty = minY + Math.random() * (maxY - minY); }
+    else if (r < .6) { c.tx = minX + Math.random() * (maxX - minX); c.ty = cl(c.y + (Math.random() - .5) * 60, minY, maxY); }
+    else { c.tx = minX + Math.random() * (maxX - minX); c.ty = minY + Math.random() * (maxY - minY); }
+    c.sp = c.base * (.8 + Math.random() * .4);
+  };
+  const paint = c => {
+    const cls = `neko ${c.state} v-${c.view}${c.face < 0 ? " fl" : ""}`;
+    if (c.el.className !== cls) c.el.className = cls;
+  };
+  const setState = (c, st) => {
+    c.state = st;
+    if (st === "sit") c.view = "f";
+    if (st === "sleep") c.view = "s";
+    paint(c);
+  };
+  const place = c => {
+    const depth = .84 + .2 * Math.max(0, Math.min(1, (c.y + c.h) / H()));
+    c.el.style.transform = `translate(${c.x}px,${c.y}px) scale(${depth.toFixed(3)})`;
+    c.el.style.zIndex = 40 + Math.round(Math.max(0, Math.min(1, (c.y + c.h) / H())) * 15);
+    c.flip.style.transform = `scaleX(${c.face})`;
+  };
   function loop(t){
     const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
     cats = cats.filter(c => {
       if (c.state === "walk" || c.state === "run") {
-        const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy), sp = c.state === "run" ? c.sp * 4.5 : c.sp;
-        if (d < 3) {
+        const run = c.state === "run";
+        const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
+        if (d < 4) {
           if (c.leaving) { c.el.remove(); return false; }
+          c.vx = c.vy = 0;
           const r = Math.random();
-          setState(c, r < .45 ? "sit" : r < .7 ? "sleep" : "walk");
-          if (c.state === "walk") pick(c); else c.wait = t + (c.state === "sleep" ? 7000 + Math.random() * 6000 : 2000 + Math.random() * 3000);
+          if (r < .3) { pick(c); }                       /* เดินต่อ */
+          else { setState(c, r < .7 ? "sit" : "sleep"); c.wait = t + (c.state === "sleep" ? 7000 + Math.random() * 6000 : 1800 + Math.random() * 3200); }
         } else {
-          c.x += dx / d * sp * dt; c.y += dy / d * sp * dt;
-          if (Math.abs(dx) > 1) c.face = dx > 0 ? 1 : -1;
+          /* บังคับเลี้ยวแบบนุ่มๆ ให้เส้นทางโค้งเป็นธรรมชาติ */
+          const sp = (run ? c.base * 4.2 : c.sp) * Math.max(.35, Math.min(1, d / 30));
+          const k = Math.min(1, dt * (run ? 8 : 3.2));
+          c.vx += (dx / d * sp - c.vx) * k; c.vy += (dy / d * sp - c.vy) * k;
+          c.x += c.vx * dt; c.y += c.vy * dt;
+          const ax = Math.abs(c.vx), ay = Math.abs(c.vy);
+          if (ax + ay > 6) {
+            if (ax > ay * 1.15) c.view = "s";
+            else if (ay > ax * 1.15) c.view = c.vy > 0 ? "f" : "b";
+            if (ax > 5) c.face = c.vx > 0 ? 1 : -1;
+          }
+          paint(c);
         }
       } else if (t > c.wait) { pick(c); setState(c, "walk"); }
       place(c);
@@ -1303,10 +1415,12 @@ document.getElementById("links").addEventListener("click", async e => {
       hi: mix(coat.c1, 45, "#fff"), lo: mix(coat.c1, 72, "#5a3010"), phi: mix(coat.c3, 60, "#fff"), plo: mix(coat.c3, 70, "#3a1a05"),
       chi: mix(coat.col, 55, "#fff"), clo: mix(coat.col, 65, "#000")};
     for (const k in vars) el.style.setProperty("--" + k, vars[k]);
-    el.style.width = 70 * sc + "px"; el.style.height = 84 * sc + "px";
-    const c = {el, flip: el.firstChild, w: 70 * sc, h: 84 * sc, sp: 55 + Math.random() * 45, state: "", wait: 0, leaving: false};
+    el.style.width = 96 * sc + "px"; el.style.height = 84 * sc + "px";
+    const base = 50 + Math.random() * 40;
+    const c = {el, flip: el.firstChild, w: 96 * sc, h: 84 * sc, base, sp: base, vx: 0, vy: 0, state: "", view: "s", wait: 0, leaving: false};
     const fromLeft = Math.random() < .5;
-    c.x = fromLeft ? -c.w : W(); c.y = H() * .45 + Math.random() * (H() * .5 - c.h); c.face = fromLeft ? 1 : -1;
+    c.x = fromLeft ? -c.w : W(); c.y = TOP() + Math.random() * (H() - c.h - TOP() - 6); c.face = fromLeft ? 1 : -1;
+    c.vx = c.face * base;
     document.body.appendChild(el);
     el.addEventListener("click", e => {
       e.stopPropagation();
@@ -1315,8 +1429,8 @@ document.getElementById("links").addEventListener("click", async e => {
       el.appendChild(b); setTimeout(() => b.remove(), 1700);
       if (c.state !== "walk" && c.state !== "run") { setState(c, "sit"); c.wait = performance.now() + 2500; }
     });
-    if (reduce) { c.x = 16 + i * (W() - 120) / COUNT; c.y = H() - c.h - 16; setState(c, "sleep"); place(c); cats.push(c); return; }
-    pick(c); setState(c, "walk"); place(c); cats.push(c);
+    if (reduce) { c.x = 16 + i * (W() - 120) / COUNT; c.y = H() - c.h - 16; c.face = 1; setState(c, "sleep"); place(c); cats.push(c); return; }
+    pick(c); c.tx = Math.max(20, Math.min(W() - c.w - 20, c.tx)); setState(c, "walk"); place(c); cats.push(c);
     if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
   }
   function spawn(){
@@ -1328,7 +1442,13 @@ document.getElementById("links").addEventListener("click", async e => {
     spawnTs.forEach(clearTimeout); spawnTs = [];
     if (!cats.length) return;
     if (reduce) { cats.forEach(c => c.el.remove()); cats = []; return; }
-    cats.forEach(c => { if (c.leaving) return; c.leaving = true; c.tx = c.x + c.w / 2 < W() / 2 ? -c.w - 20 : W() + 20; c.ty = c.y; setState(c, "run"); });
+    cats.forEach(c => {
+      if (c.leaving) return;
+      c.leaving = true; setState(c, "run");
+      const toL = c.x + c.w / 2 < W() / 2;
+      c.tx = toL ? -c.w - 30 : W() + 30; c.ty = c.y + (Math.random() - .5) * 60;
+      c.view = "s"; c.face = toL ? -1 : 1; paint(c);
+    });
     if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
   }
   const arm = () => { clearTimeout(idleT); idleT = setTimeout(spawn, IDLE_MS); };
